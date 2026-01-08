@@ -1,0 +1,71 @@
+  
+  .modal-card-head {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+  }
+  
+  .modal-card-title {
+    color: #495057;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .modal-card-body {
+    padding: 2rem;
+  }
+
+  /* estilo para textarea de motivo dentro del modal */
+  #modal-motivo {
+    width: 100%;
+    min-height: 90px;
+    resize: vertical;
+    padding: 0.6rem;
+    border: 1px solid #e6edf0;
+    border-radius: 6px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
+  }
+  
+  .modal-card-foot {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+  
+  #tag-name-display {
+    color: #e74c3c;
+  }
+  
+  .button.is-danger:hover {
+    background-color: #c0392b;
+    border-color: #c0392b;
+  }
+
+  .tag-row:hover {
+    background-color: #f8f9fa !important;
+    transform: translateY(-1px);
+    transition: all 0.2s ease;
+  }
+  
+  .card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+  }
+  
+  .table td {
+    vertical-align: middle;
+  }
+  
+  .buttons .button {
+    margin: 0 2px;
+  }
+  
+  .level {
+    margin-bottom: 1.5rem;
+  }
+  
+  .box {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }

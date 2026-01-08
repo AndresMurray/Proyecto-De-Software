@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block description %}Panel administrativo para la gestión de sitios históricos, validación de propuestas y moderación de reseñas{% endblock %}">
+    <meta name="author" content="Sistema de Sitios Históricos">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <title>{% block title %}Sistema de Gestión - Sitios Históricos{% endblock %}</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {% block head %}{% endblock %}
+    {% block styles %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if is_authenticated() %}has-sidebar{% else %}no-sidebar{% endif %}">
+    
+    <header class="topbar" role="banner">
+        <div class="topbar-left">
+            <button class="mobile-menu-toggle is-hidden-tablet" type="button" aria-label="Abrir menú">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+            <h1 class="logo">
+                <i class="fas fa-landmark" aria-hidden="true"></i>
+                <a href="/">Sitios históricos</a>
+            </h1>
+        </div>
+        <nav class="topbar-right">
+            {% if session.get('user') %}
+            <section class="dropdown is-right">  
+                 <div class="dropdown-trigger">
+                    <button class="button is-white" role="button" tabindex="0" aria-label="Menú de usuario" aria-haspopup="true" aria-expanded="false" aria-controls="dropdown-menu">
+                        <i class="fas fa-user-circle" aria-hidden="true"></i>
+                            <span>{{ session.get('user').split('@')[0]|title }}</span>
+                    </button>
+                </div>
+                <section class="dropdown-menu" id="dropdown-menu" role="menu">
+                    <section class="dropdown-content">
+                        <ul role="menu" aria-label="Opciones de usuario">
+                            {% if request.endpoint != 'auth.perfil'  %}
+                            <li role="none">
+                                <a href="{{ url_for('auth.perfil') }}" class="dropdown-item" role="menuitem">
+                                        <i class="fas fa-user" aria-hidden="true"></i>
+                                        <span>Ver Perfil</span>
+                                    </a>
+                            </li>
+                            {% endif %}
+                            <li role="none">
+                                <a href="{{ url_for('auth.logout') }}" class="dropdown-item" role="menuitem">
+                                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                                        <span>Cerrar Sesión</span>
+                                    </a>
+                            </li>
+                        </ul>
+                    </section>
+                </section>
+            </section>
+            {% else %}
+            {% if request.endpoint != 'auth.login'  %}
+            <section class="dropdown is-right">  
+                 <div class="dropdown-trigger">
+                    <button class="button is-white" role="button" tabindex="0" aria-label="Menú de usuario" aria-haspopup="true" aria-expanded="false" aria-controls="dropdown-menu">
+                        <i class="fas fa-user-circle" aria-hidden="true"></i>
+                            <span> Ingrese aqui </span>
+                    </button>
+                </div>
+                <section class="dropdown-menu" id="dropdown-menu" role="menu">
+                    <section class="dropdown-content">
+                        <ul role="menu" aria-label="Opciones de usuario">
+                            <li role="none">
+                                <a href="{{ url_for('auth.login') }}" class="dropdown-item" role="menuitem">
+                                        <i class="fas fa-sign-in-alt" aria-hidden="true"></i>
+                                        <span>Iniciar Sesión</span>
+                                    </a>
+                            </li>
+                        </ul>
+                    </section>
+                    {% endif %}
+                </section>
+            </section>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% if is_authenticated() %}
+    <nav class="menu sidebar is-hidden-mobile" id="sidebar" role="navigation" aria-label="Navegación principal">
+            <ul class="menu-list sidebar-menu" role="menubar">
+
+               <!-- Sitios Históricos: Solo visible para usuarios autenticados con permisos -->
+                {% if (has_sitios_access() or has_current_user_role('admin') or has_current_user_role('editor')) %}
+                <li class="menu-item " role="none">
+                    <details>
+                        <summary class="menu-link is-clickable" role="menuitem" aria-haspopup="true">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            <span>Gestión de Sitios Históricos</span>
+                        </summary>
+                        <ul class="menu-list" role="menu">
+                            {% if has_sitios_access() %}
+                            <li role="none">
+                                <a href="{{ url_for('sitios.crear_sitio') }}" 
+                                class="dropdown-item {% if request.endpoint == 'usuarios.crear_usuario' %}is-active{% endif %}" 
+                                role="menuitem">
+                                Crear nuevo sitio
+                                </a>
+                            </li>
+                            <li role="none">
+                                <a href="{{ url_for('sitios.listar_sitios') }}" 
+                                class="dropdown-item {% if request.endpoint == 'usuarios.crear_usuario' %}is-active{% endif %}" 
+                                role="menuitem">
+                                Ver todos los sitios 
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if has_current_user_role('admin') or has_current_user_role('editor') %}
+                            <li role="none">
+                                <a href="{{ url_for('tags.tags') }}" 
+                                class="dropdown-item {% if request.endpoint == 'usuarios.crear_usuario' %}is-active{% endif %}" 
+                                role="menuitem">
+                                Menu tags
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </details>
+                </li>
+                {% endif %}
+
+                <!-- Validación de Propuestas: Solo para usuarios autenticados -->
+                <li class="menu-item" role="none">
+                <a href="#" 
+                    class="menu-link {% if request.endpoint == 'validacion_propuestas' %}is-active{% endif %}"
+                    role="menuitem"
+                    aria-current="{% if request.endpoint == 'validacion_propuestas' %}page{% else %}false{% endif %}">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    <span>Validación de Propuestas</span>
+                </a>
+                </li>
+
+                <!-- Moderación de Reseñas: Solo para usuarios autenticados -->
+                 {% if has_current_user_role('moderador')  or has_current_user_role('admin')  or has_current_user_role('editor') %}
+                    <li class="menu-item" role="none">
+                        <details>
+                            <summary class="menu-link is-clickable" role="menuitem" aria-haspopup="true">
+                                <i class="fas fa-comments" aria-hidden="true"></i>
+                                <span>Moderación de reseñas</span>
+                            </summary>
+                            <ul class="menu-list" role="menu">
+                                <li role="none">
+                                    <a href="{{ url_for('reseñas.listar_reseñas') }}"
+                                    class="dropdown-item {% if request.endpoint == 'reseñas.listar_reseñas' %}is-active{% endif %}"
+                                    role="menuitem">
+                                        Listado de reseñas
+                                    </a>
+                                </li>
+                            </ul>
+                        </details>
+                    </li>
+                {% endif %}
+            <!-- Gestión de Usuarios: Solo visible para usuarios autenticados con permisos -->
+            {% if (has_permission("user_index") or has_permission("user_new")) %}
+            <li class="menu-item " role="none">
+                <details>
+                    <summary class="menu-link is-clickable" role="menuitem" aria-haspopup="true">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                    <span>Gestión de Usuarios</span>
+                    </summary>
+                    <ul class="menu-list" role="menu">
+                    {% if has_permission("user_index") %}
+                    <li role="none">
+                        <a href="{{ url_for('usuarios.ver_usuarios') }}" 
+                        class="dropdown-item {% if request.endpoint == 'usuarios.ver_usuarios' %}is-active{% endif %}" 
+                        role="menuitem">
+                        Listado de usuarios
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if has_permission("user_new") %}
+                    <li role="none">
+                        <a href="{{ url_for('usuarios.crear_usuario') }}" 
+                        class="dropdown-item {% if request.endpoint == 'usuarios.crear_usuario' %}is-active{% endif %}" 
+                        role="menuitem">
+                        Crear usuario
+                        </a>
+                    </li>
+                    {% endif %}
+                    </ul>
+                </details>
+                </li>
+            {% endif %}
+
+            {# Panel de Feature Flags solo para System Admin #}
+            {% if session.get('system_admin', False) %}
+            <li class="menu-item" role="none">
+                <a href="{{ url_for('feature_flags.panel_flags') }}" class="menu-link {% if request.endpoint == 'feature_flags.panel_flags' %}is-active{% endif %}" role="menuitem">
+                    <i class="fas fa-flag" aria-hidden="true"></i>
+                    <span>Panel de Feature Flags</span>
+                </a>
+            </li>
+            {% endif %}
+
+            </ul>
+        </nav>
+    {% endif %}
+
+    <main class="main-content" role="main">
+        <section class="content">
+            {# Mensajes flash globales con estilos Bulma #}
+            {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+            <div class="flash-container" role="alert" aria-live="polite">
+                {% for category, message in messages %}
+                {% set bulma_class =
+                    'is-success' if category == 'success' else
+                    'is-danger' if category == 'danger' else
+                    'is-warning' if category == 'warning' else
+                    'is-info' %}
+                <div class="notification {{ bulma_class }}">
+                    {{ message|safe }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            {% block content %}
+            <!-- Aca va el contenido de cada pagina -->
+            {% endblock %}
+        </section>
+        <footer class="footer" role="contentinfo">
+            {% block footer %}
+            <div class="footer-content">
+                <p>&copy; <time datetime="{{ current_year or 2025 }}">{{ current_year or 2025 }}</time> Sistema de Gestión de Sitios Históricos</p>
+            </div>
+            {% endblock %}
+        </footer>
+    </main>
+
+    <div class="sidebar-overlay" aria-hidden="true"></div>
+
+   {% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+
+    const dropdowns = document.querySelectorAll('.dropdown');
+
+    dropdowns.forEach(dropdown => {
+        const trigger = dropdown.querySelector('.dropdown-trigger button');
+        const menu = dropdown.querySelector('.dropdown-menu');
+        if (!trigger || !menu) return;
+
+
+        const toggleDropdown = (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const isActive = dropdown.classList.toggle('is-active');
+            trigger.setAttribute('aria-expanded', isActive);
+        };
+
+        trigger.addEventListener('click', toggleDropdown);
+
+        document.addEventListener('click', (event) => {
+            if (!dropdown.contains(event.target)) {
+                dropdown.classList.remove('is-active');
+                trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+        trigger.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleDropdown(event);
+            }
+        });
+
+        if (!('ontouchstart' in window)) {
+            dropdown.addEventListener('mouseenter', () => {
+                dropdown.classList.add('is-active');
+                trigger.setAttribute('aria-expanded', 'true');
+            });
+            dropdown.addEventListener('mouseleave', () => {
+                dropdown.classList.remove('is-active');
+                trigger.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+    const toggleBtn = document.querySelector('.mobile-menu-toggle');
+
+    if (toggleBtn && sidebar && overlay) {
+        const toggleSidebar = () => {
+            const isActive = sidebar.classList.toggle('is-active');
+            overlay.classList.toggle('is-active', isActive);
+            document.body.classList.toggle('sidebar-open', isActive);
+        };
+
+        toggleBtn.addEventListener('click', e => {
+            e.preventDefault();
+            toggleSidebar();
+        });
+
+        overlay.addEventListener('click', toggleSidebar);
+    }
+
+    console.log('Dropdowns y sidebar inicializados correctamente.');
+});
+</script>
+{% endblock %}
+{% block extra_js %}{% endblock %}
+</body>
+</html>

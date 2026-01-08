@@ -1,0 +1,371 @@
+{% extends 'layout.html' %}
+{% block title %}Sitios Históricos{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sitios-listado.css') }}">
+{% endblock %}
+{% block content %}
+<main class="container">
+	
+	<header>
+		<h1 class="title">Listado de Sitios Históricos</h1>
+		<nav aria-label="acciones principales">
+			<ul class="buttons mb-4 is-flex-wrap-wrap">
+				<li>
+					<a href="{{ url_for('sitios.crear_sitio') }}" class="button is-primary is-fullwidth-mobile">
+						<span class="icon">
+							<i class="fas fa-plus"></i>
+						</span>
+						<span>Agregar nuevo sitio</span>
+					</a>
+				</li>
+				<li>
+  					{% if session['role'] == 'admin' %}
+    					<form method="GET" action="{{ url_for('sitios.exportar_csv') }}" style="display: inline;">
+      						<!-- Campos ocultos que replican los filtros actuales -->
+      						<input type="hidden" name="texto" value="{{ request.args.get('texto', '') }}">
+      						<input type="hidden" name="ciudades" value="{{ request.args.get('ciudades', '') }}">
+      						<input type="hidden" name="provincia" value="{{ request.args.get('provincia', '') }}">
+      						{% for categoria in request.args.getlist('categorias') %}
+        						<input type="hidden" name="categorias" value="{{ categoria }}">
+      						{% endfor %}
+      						<input type="hidden" name="estado" value="{{ request.args.get('estado', '') }}">
+      						<input type="hidden" name="fecha_desde" value="{{ request.args.get('fecha_desde', '') }}">
+      						<input type="hidden" name="fecha_hasta" value="{{ request.args.get('fecha_hasta', '') }}">
+      						<input type="hidden" name="visible" value="{{ request.args.get('visible', 'all') }}">
+      						<input type="hidden" name="tags" value="{{ request.args.get('tags', '') }}">
+      						<input type="hidden" name="order_by" value="{{ request.args.get('order_by', 'fecha_registro') }}">
+      						<input type="hidden" name="order_dir" value="{{ request.args.get('order_dir', 'desc') }}">
+      
+      						<button type="submit" class="button is-primary is-fullwidth-mobile ml-2">
+        						<span class="icon">
+          							<i class="fas fa-file-csv"></i>
+        						</span>
+        						<span>Exportar CSV</span>
+      						</button>
+    					</form>
+  					{% else %}
+    					<a class="button is-primary is-fullwidth-mobile ml-2" aria-disabled="true">
+      						<span class="icon">
+        						<i class="fas fa-file-csv"></i>
+      						</span>
+      						<span>Exportar CSV</span>
+    					</a>
+  					{% endif %}
+				</li>
+			</ul>
+		</nav>
+	</header>
+
+	
+	<!-- FILTROS -->
+		<section aria-labelledby="filtros">
+			<h2 id="filtros" class="subtitle">Filtros de búsqueda</h2>
+			<form id="filtros-form" method="get" action="{{ url_for('sitios.listar_sitios') }}">
+				<fieldset class="box mb-5">
+					<legend class="is-sr-only">Opciones de filtrado</legend>
+					<div class="columns is-multiline">
+						
+						<!-- Búsqueda por texto -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+							<label class="label" for="texto">Buscar</label>
+							<input id="texto" class="input" type="text" name="texto" 
+								placeholder="Nombre o descripción breve"
+								value="{{ request.args.get('texto','') }}">
+						</article>
+						<!-- Ciudad -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+						<label class="label" for="ciudades">Ciudades</label>
+						<div class="select is-fullwidth">
+							<select id="ciudades" name="ciudades">
+							<option value="">Seleccione una ciudad</option>
+							{% for ciu in ciudades %}
+								<option value="{{ ciu['nombre'] }}" {% if ciu['nombre'] in request.args.getlist('ciudades') %}selected{% endif %}>
+								{{ ciu['nombre'] }}
+								</option>
+							{% endfor %}
+							</select>
+						</div>
+						</article>
+
+						<!-- Provincia -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+							<label class="label" for="provincia">Provincia</label>
+							<div class="select is-fullwidth">
+								<select id="provincia" name="provincia">
+									<option value="">Todas</option>
+									{% for prov in provincias %}
+										<option value="{{ prov.nombre }}" {% if request.args.get('provincia') == prov %}selected{% endif %}>{{ prov.nombre }}</option>
+									{% endfor %}
+								</select>
+							</div>
+						</article>
+
+					
+
+
+						<!-- Categoría -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+						<label class="label" for="categorias-input">Categorías</label>
+						<div class="field">
+							<input id="categorias-input" name="categorias" class="input" type="text" placeholder="Escribe para buscar categorías" autocomplete="off" value="{{ request.args.get('categorias', '') }}">
+							<div id="categorias-suggestions" class="box" style="position:relative; z-index:10; display:none;"></div>
+						</div>
+						</article>
+
+						<!-- Tag -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+						<label class="label" for="tags-input">Tags</label>
+						<div class="field">
+							<input id="tags-input" name="tags" class="input" type="text" placeholder="Escribe para buscar tags" autocomplete="off" value="{{ request.args.get('tags', '') }}">
+							<div id="tags-suggestions" class="box" style="position:relative; z-index:10; display:none;"></div>
+						</div>
+						</article>
+
+						<!-- Estado -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+							<label class="label" for="estado">Estado de conservación</label>
+							<div class="select is-fullwidth">
+								<select id="estado" name="estado">
+									<option value="">Todos</option>
+									<option value="Bueno" {% if request.args.get('estado') == 'Bueno' %}selected{% endif %}>Bueno</option>
+									<option value="Regular" {% if request.args.get('estado') == 'Regular' %}selected{% endif %}>Regular</option>
+									<option value="Malo" {% if request.args.get('estado') == 'Malo' %}selected{% endif %}>Malo</option>
+								</select>
+							</div>
+						</article>
+
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+							<label class="label" for="fecha_desde">Fecha desde</label>
+							<input id="fecha_desde" class="input" type="date" name="fecha_desde"
+								value="{{ request.args.get('fecha_desde','') }}">
+						</article>
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+							<label class="label" for="fecha_hasta">Fecha hasta</label>
+							<input id="fecha_hasta" class="input" type="date" name="fecha_hasta"
+								value="{{ request.args.get('fecha_hasta','') }}">
+						</article>
+
+						<script>
+						document.addEventListener("DOMContentLoaded", function () {
+							const desde = document.getElementById("fecha_desde");
+							const hasta = document.getElementById("fecha_hasta");
+
+							desde.addEventListener("change", () => {
+								hasta.min = desde.value;
+							});
+							hasta.addEventListener("change", () => {
+								if (hasta.value < desde.value) {
+									hasta.value = desde.value;
+								}
+							});
+						});
+						</script>
+
+
+						<!-- Visible -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+						<label class="label" for="visible">Visibilidad</label>
+						<div class="select is-fullwidth">
+							<select id="visible" name="visible">
+							<option value="all" {% if request.args.get('visible','all') == 'all' %}selected{% endif %}>Todos</option>
+							<option value="true" {% if request.args.get('visible') == 'true' %}selected{% endif %}>Visibles</option>
+							<option value="false" {% if request.args.get('visible') == 'false' %}selected{% endif %}>No visibles</option>
+							</select>
+						</div>
+						</article>
+
+
+
+						<!-- Orden -->
+						<article class="column is-12-mobile is-6-tablet is-4-desktop">
+							<label class="label" for="order_by">Ordenar por</label>
+							<div class="select is-fullwidth">
+								<select id="order_by" name="order_by">
+									<option value="fecha_registro" {% if request.args.get('order_by') == 'fecha_registro' %}selected{% endif %}>Fecha de registro</option>
+									<option value="nombre" {% if request.args.get('order_by') == 'nombre' %}selected{% endif %}>Nombre</option>
+									<option value="ciudad" {% if request.args.get('order_by') == 'ciudad' %}selected{% endif %}>Ciudad</option>
+								</select>
+							</div>
+							<div class="select is-fullwidth mt-2">
+								<select name="order_dir">
+									<option value="asc" {% if request.args.get('order_dir') == 'asc' %}selected{% endif %}>Ascendente</option>
+									<option value="desc" {% if request.args.get('order_dir') == 'desc' %}selected{% endif %}>Descendente</option>
+								</select>
+							</div>
+						</article>
+					</div>
+
+					<!-- Botones -->
+					<footer class="field is-grouped is-justify-content-center mt-4">
+						<button type="submit" class="button is-link">
+							<span class="icon"><i class="fas fa-search"></i></span>
+							<span>Buscar</span>
+						</button>
+						<a href="{{ url_for('sitios.listar_sitios') }}" class="button is-light">
+							<span class="icon"><i class="fas fa-times"></i></span>
+							<span>Limpiar</span>
+						</a>
+					</footer>
+				</fieldset>
+			</form>
+			<!-- Contador de resultados (siempre visible) -->
+			<div class="mb-3 has-text-weight-semibold">
+				Resultados: {{ sitios|length }}
+			</div>
+		</section>
+	{% if sitios|length == 0 %}
+    <div class="notification is-warning has-text-centered">
+        No se encontraron sitios históricos con los filtros seleccionados.
+    </div>
+	{% else %}
+	
+	<!-- TABLA -->
+		<section aria-labelledby="tabla-sitios">
+			<h2 id="tabla-sitios" class="is-sr-only">Resultados</h2>
+			<div class="table-container">
+				<table class="table is-fullwidth is-striped is-hoverable is-narrow-mobile">
+					<thead>
+						<tr>
+							<th class="is-hidden-mobile">Imagen</th>
+							<th>Nombre</th>
+							<th class="is-hidden-mobile">Ciudad</th>
+							<th class="is-hidden-mobile">Provincia</th>
+							<th class="is-hidden-touch">Estado</th>
+							{#
+							<th class="is-hidden-touch">Año</th>
+							<th class="is-hidden-touch">Categoría</th>
+							<th class="is-hidden-touch">Tags</th>
+							#}
+							<th class="is-hidden-touch">Visible</th>
+							<th>Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+					{% for sitio in sitios %}
+						<tr>
+							<td class="is-hidden-mobile imagen-column">
+								{% if sitio.imagen_portada %}
+									<figure class="image is-64x64">
+										<img src="{{ sitio.imagen_portada.get_url_presignada() }}" 
+										     alt="{{ sitio.imagen_portada.titulo or sitio.nombre }}"
+										     class="sitio-thumbnail"
+										     title="{{ sitio.imagen_portada.titulo or sitio.nombre }}">
+									</figure>
+								{% else %}
+									<div class="sitio-thumbnail-placeholder">
+										<span class="icon">
+											<i class="fas fa-image fa-lg"></i>
+										</span>
+									</div>
+								{% endif %}
+							</td>
+							<th scope="row">
+								<strong>{{ sitio.nombre }}</strong>
+							</th>
+							<td class="is-hidden-mobile">{{ sitio.ciudad.nombre if sitio.ciudad else '' }}</td>
+							<td class="is-hidden-mobile">{{ sitio.provincia }}</td>
+							<td class="is-hidden-touch">{{ sitio.estado_conservacion }}</td>
+							{# 
+							<td class="is-hidden-touch">{{ sitio.anio_inauguracion }}</td>
+							<td class="is-hidden-touch">
+								{% if sitio.categorias_asociadas and sitio.categorias_asociadas|length > 0 %}
+									{% set cats = sitio.categorias_asociadas | map(attribute='categoria_nombre') | list %}
+									{{ cats | select('string') | list | unique | join(', ') }}
+								{% else %}
+									-
+								{% endif %}
+							</td>
+							<td class="is-hidden-touch">
+								{% if sitio.sitio_compuesto_por_tag and sitio.sitio_compuesto_por_tag|length > 0 %}
+									{% set tags = sitio.sitio_compuesto_por_tag | map(attribute='tag.nombre') | list %}
+									{{ tags | select('string') | list | unique | join(', ') }}
+								{% else %}
+									-
+								{% endif %}
+							</td>#}
+							<td class="is-hidden-touch">{{ 'Sí' if sitio.visible else 'No' }}</td>
+							<td>
+								<nav aria-label="acciones sitio">
+									<ul class="buttons are-small is-flex-direction-column-mobile">
+										<li><a href="{{ url_for('sitios.ver_sitio', id=sitio.id) }}" class="button is-info is-small">Ver</a></li>
+										<li><a href="{{ url_for('sitios.editar_sitio', id=sitio.id) }}" class="button is-warning is-small">Editar</a></li>
+										{% if has_current_user_role('admin') or is_system_admin() %}
+										<li>
+											{% if confirm_delete and confirm_delete|int == sitio.id %}
+												<form action="{{ url_for('sitios.eliminar_sitio', id=sitio.id) }}" method="post" style="display:inline;">
+													<input type="hidden" name="confirm" value="1">
+													<button type="submit" class="button is-danger is-small">Confirmar eliminación</button>
+													<a href="{{ url_for('sitios.listar_sitios') }}" class="button is-light is-small">Cancelar</a>
+												</form>
+											{% else %}
+												<form action="{{ url_for('sitios.eliminar_sitio', id=sitio.id) }}" method="post" style="display:inline;">
+													<button type="submit" class="button is-danger is-small">Eliminar</button>
+												</form>
+											{% endif %}
+										</li>
+										{% endif %}
+									</ul>
+								</nav>
+							</td>
+						</tr>
+					{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</section>
+        <script src="{{ url_for('static', filename='tag-autocomplete.js') }}"></script>
+		<!-- Paginación -->
+			<nav class="pagination is-centered mt-4" role="navigation" aria-label="paginación">
+				{% set filtros = {} %}
+				{% for key in request.args.keys() %}
+					{% if key != 'pagina' %}
+						{% set values = request.args.getlist(key) %}
+						{% if values|length > 1 %}
+							{% set _ = filtros.update({key: values}) %}
+						{% else %}
+							{% set _ = filtros.update({key: values[0]}) %}
+						{% endif %}
+					{% endif %}
+				{% endfor %}
+
+				<!-- Botón Anterior -->
+				{% if page > 1 %}
+					<a class="pagination-previous" href="{{ url_for('sitios.listar_sitios', pagina=page-1, **filtros) }}">Anterior</a>
+				{% else %}
+					<a class="pagination-previous" disabled>Anterior</a>
+				{% endif %}
+
+				<!-- Botón Siguiente -->
+				{% if page < total_pages %}
+					<a class="pagination-next" href="{{ url_for('sitios.listar_sitios', pagina=page+1, **filtros) }}">Siguiente</a>
+				{% else %}
+					<a class="pagination-next" disabled>Siguiente</a>
+				{% endif %}
+
+				<!-- Lista de páginas -->
+				<ul class="pagination-list">
+					{% for p in range(1, total_pages + 1) %}
+						<li>
+							<a class="pagination-link {% if p == page %}is-current{% endif %}"
+							href="{{ url_for('sitios.listar_sitios', pagina=p, **filtros) }}">
+								{{ p }}
+							</a>
+						</li>
+					{% endfor %}
+				</ul>
+			</nav>
+
+
+
+
+		
+	{% endif %}
+	<script>
+		window.availableTags = {{ tags | map(attribute='nombre') | list | tojson }};
+		window.availableCategorias = {{ categorias | map(attribute='nombre') | list | tojson }};
+	</script>
+
+	<script src="{{ url_for('static', filename='sites-autocomplete.js') }}"></script>
+	
+	</main>
+{% endblock %}

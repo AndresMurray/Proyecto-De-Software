@@ -1,0 +1,113 @@
+/* Estilos para el componente de carga de imágenes */
+
+.image-upload-container .card {
+  position: relative;
+  height: 100%;
+  transition: transform 0.2s ease-in-out;
+}
+
+.image-upload-container .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.image-upload-container .card-image {
+  position: relative;
+}
+
+.image-upload-container .card .delete {
+  background-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease-in-out;
+}
+
+.image-upload-container .card .delete:hover {
+  background-color: #f14668;
+  transform: scale(1.1);
+}
+
+.image-upload-container .card .delete::before,
+.image-upload-container .card .delete::after {
+  background-color: #363636;
+}
+
+.image-upload-container .card .delete:hover::before,
+.image-upload-container .card .delete:hover::after {
+  background-color: #fff;
+}
+
+/* Animación de fade-in para las previews */
+.image-upload-container .card {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Estilo para el texto truncado */
+.image-upload-container .truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Badge de portada */
+.image-upload-container .portada-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Contador de imágenes */
+.image-upload-container .image-counter {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+  .image-upload-container .column.is-one-quarter,
+  .image-upload-container .column.is-half {
+    width: 100% !important;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .image-upload-container .column.is-one-quarter,
+  .image-upload-container .column.is-half {
+    width: 100% !important;
+  }
+}
+
+/* Estilos para los campos de metadata de imágenes */
+.image-upload-container .field {
+  margin-bottom: 0.75rem;
+}
+
+.image-upload-container .field:last-of-type {
+  margin-bottom: 0;
+}
+
+.image-upload-container .label.is-small {
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.image-upload-container .input.is-small,
+.image-upload-container .textarea.is-small {
+  font-size: 0.875rem;
+}
+
+.image-upload-container .checkbox {
+  font-size: 0.875rem;
+}

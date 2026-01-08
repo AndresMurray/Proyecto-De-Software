@@ -1,0 +1,290 @@
+{% extends "layout.html" %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='menu_tags.css') }}">
+{% block title %}Gestión de Tags{% endblock %}
+{% block page_title %}Gestión de Tags{% endblock %}
+{% block content %}
+
+<main class="container">
+  
+
+  <!-- Tags Table -->
+  <div class="card">
+    <header class="card-header">
+      <p class="card-header-title">
+        <span class="icon">
+          <i class="fas fa-list"></i>
+        </span>
+        <span>Lista de Tags</span>
+      </p>
+    </header>
+    
+    <!-- Filtros de búsqueda -->
+    <div class="card-content">
+      <form method="GET" action="{{ url_for('tags.tags') }}" class="box">
+        <div class="field-body">
+          <div class="field">
+            <div class="control">
+              <input class="input" type="text" name="nombre" placeholder="Buscar por nombre..." 
+                     value="{{ request.args.get('nombre', '') }}">
+            </div>
+          </div>
+          <div class="field">
+            <div class="control">
+              <button type="submit" class="button is-primary">
+                <span class="icon">
+                  <i class="fas fa-search"></i>
+                </span>
+                <span>Buscar</span>
+              </button>
+              {% if request.args.get('nombre') %}
+              <a href="{{ url_for('tags.tags') }}" class="button is-light ml-2">
+                <span class="icon">
+                  <i class="fas fa-times"></i>
+                </span>
+                <span>Limpiar</span>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Nueva sección para ordenamiento -->
+        <div class="field-body mt-3">
+          <div class="field">
+            <label class="label is-small">Ordenar por:</label>
+            <div class="control">
+              <div class="buttons has-addons">
+                <button type="submit" name="sort" value="nombre" 
+                        class="button {% if request.args.get('sort', 'nombre') == 'nombre' %}is-primary{% else %}is-light{% endif %}">
+                  <span class="icon">
+                    <i class="fas fa-sort-alpha-down"></i>
+                  </span>
+                  <span>Nombre A-Z</span>
+                </button>
+                <button type="submit" name="sort" value="fecha_creacion" 
+                        class="button {% if request.args.get('sort') == 'fecha_creacion' %}is-primary{% else %}is-light{% endif %}">
+                  <span class="icon">
+                    <i class="fas fa-calendar-alt"></i>
+                  </span>
+                  <span>Fecha Creación</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label is-small">Dirección:</label>
+            <div class="control">
+              <div class="buttons has-addons">
+                <button type="submit" name="order" value="asc" 
+                        class="button {% if request.args.get('order', 'asc') == 'asc' %}is-info{% else %}is-light{% endif %}">
+                  <span class="icon">
+                    <i class="fas fa-sort-amount-up"></i>
+                  </span>
+                  <span>
+                    {% if request.args.get('sort', 'nombre') == 'nombre' %}
+                      A→Z
+                    {% else %}
+                      Más Antiguo
+                    {% endif %}
+                  </span>
+                </button>
+                <button type="submit" name="order" value="desc" 
+                        class="button {% if request.args.get('order') == 'desc' %}is-info{% else %}is-light{% endif %}">
+                  <span class="icon">
+                    <i class="fas fa-sort-amount-down"></i>
+                  </span>
+                  <span>
+                    {% if request.args.get('sort', 'nombre') == 'nombre' %}
+                      Z→A
+                    {% else %}
+                      Más Reciente
+                    {% endif %}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campos ocultos para mantener los parámetros -->
+        <input type="hidden" name="page" value="{{ page }}">
+        <input type="hidden" name="per_page" value="{{ per_page }}">
+      </form>
+    </div>
+    
+    <section class="card-content">
+      {% if tags %}
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable is-striped">
+            <thead>
+              <tr class="has-background-light">
+                <th class="has-text-weight-bold">
+                  <span class="icon-text">
+                    <span class="icon">
+                      <i class="fas fa-tag"></i>
+                    </span>
+                    <span>Nombre del Tag</span>
+                  </span>
+                </th>
+                <th class="has-text-weight-bold">
+                  <span class="icon-text">
+                    <span class="icon">
+                      <i class="fas fa-tag"></i>
+                    </span>
+                    <span>Fecha de creacion</span>
+                  </span>
+                </th>
+                <th class="has-text-weight-bold has-text-centered" width="200">
+                  <span class="icon-text">
+                    <span class="icon">
+                      <i class="fas fa-cogs"></i>
+                    </span>
+                    <span>Acciones</span>
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tag in tags %}
+              <tr class="tag-row">
+                <td class="is-vcentered">
+                  <div class="tags">
+                    <span class="tag is-info is-medium">
+                      <span class="icon">
+                        <i class="fas fa-tag"></i>
+                      </span>
+                      <span>{{ tag.nombre }}</span>
+                    </span>
+                  </div>
+                </td>
+                <td class="is-vcentered">
+                  <div class="content">
+                    <span class="has-text-grey-dark">
+                      <span class="icon is-small">
+                        <i class="fas fa-calendar-alt"></i>
+                      </span>
+                      <span>{{ tag.created_at.strftime('%d/%m/%Y') }}</span>
+                    </span>
+                    <br>
+                    <span class="has-text-grey is-size-7">
+                      <span class="icon is-small">
+                        <i class="fas fa-clock"></i>
+                      </span>
+                      <span>{{ tag.created_at.strftime('%H:%M') }}</span>
+                    </span>
+                  </div>
+                </td>
+                <td class="is-vcentered has-text-centered">
+                  <div class="buttons is-centered">
+                    <a href="{{ url_for('tags.modificar_tag', tag_id=tag.id) }}" 
+                           class="button is-info is-light is-small">
+                            Editar
+                        </a>
+                     <form method="post" action="{{ url_for('tags.eliminar_tag', tag_id=tag.id) }}" style="display: inline;" id="delete-form-{{ tag.id }}">
+                      <button type="button" class="button is-danger is-outlined is-small delete-btn" 
+                              data-tag-id="{{ tag.id }}" data-tag-name="{{ tag.nombre }}">
+                        <span class="icon">
+                          <i class="fas fa-trash"></i>
+                        </span>
+                        <span>Eliminar</span>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <!-- Empty State -->
+        <article class="has-text-centered py-6">
+          <span class="icon is-large has-text-grey-lighter mb-4">
+            <i class="fas fa-tags fa-3x"></i>
+          </span>
+          <p class="title is-5 has-text-grey">No hay tags disponibles</p>
+          <p class="subtitle is-6 has-text-grey">
+            Comienza creando tu primer tag para organizar el contenido
+          </p>
+        </article>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Paginación -->
+  {% if total_pages > 1 %}
+  <nav class="pagination is-centered mt-4" role="navigation" aria-label="pagination">
+    {% if page > 1 %}
+    <a class="pagination-previous" href="{{ url_for('tags.tags', page=page-1, per_page=per_page, nombre=request.args.get('nombre',''), sort=request.args.get('sort',''), order=request.args.get('order','')) }}">Anterior</a>
+    {% else %}
+    <a class="pagination-previous" disabled>Anterior</a>
+    {% endif %}
+
+    {% if page < total_pages %}
+    <a class="pagination-next" href="{{ url_for('tags.tags', page=page+1, per_page=per_page, nombre=request.args.get('nombre',''), sort=request.args.get('sort',''), order=request.args.get('order','')) }}">Siguiente</a>
+    {% else %}
+    <a class="pagination-next" disabled>Siguiente</a>
+    {% endif %}
+
+    <ul class="pagination-list">
+      {% for p in range(1, total_pages+1) %}
+      <li>
+        <a class="pagination-link {% if p == page %}is-current{% endif %}"
+          href="{{ url_for('tags.tags', page=p, per_page=per_page, nombre=request.args.get('nombre',''), sort=request.args.get('sort',''), order=request.args.get('order','')) }}">
+          {{ p }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  <section class="level mb-5">
+    <section class="level-right">
+      <article class="level-item">
+        <a href="{{ url_for('tags.crear_tag') }}" class="button is-primary is-medium has-text-weight-semibold">
+          <span class="icon is-medium">
+            <i class="fas fa-plus"></i>
+          </span>
+          <span>Crear Nuevo Tag</span>
+        </a>
+      </article>
+    </section>
+  </section>
+</main>
+
+
+<section class="modal" id="delete-modal">
+  <div class="modal-background"></div>
+  <div class="modal-card">
+    <header class="modal-card-head">
+      <p class="modal-card-title">
+        <span class="icon has-text-danger">
+          <i class="fas fa-exclamation-triangle"></i>
+        </span>
+        <span>Confirmar eliminación</span>
+      </p>
+      <button class="delete" aria-label="close" id="modal-close"></button>
+    </header>
+    <section class="modal-card-body">
+      <div class="content">
+        <p class="has-text-weight-semibold">¿Estás seguro de que quieres eliminar el tag <strong id="tag-name-display"></strong>?</p>
+        <p class="has-text-grey">Esta acción no se puede deshacer.</p>
+      </div>
+    </section>
+    <footer class="modal-card-foot">
+      <button class="button is-danger" id="confirm-delete">
+        <span class="icon">
+          <i class="fas fa-trash"></i>
+        </span>
+        <span>Sí, eliminar</span>
+      </button>
+      <button class="button" id="cancel-delete">Cancelar</button>
+    </footer>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='menu_tags.js') }}"></script>
+
+{% endblock %}

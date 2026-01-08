@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block title %}Editar tag{% endblock %}
+{% block page_title %}Editar tag{% endblock %}
+{% block content %}
+<main class="container" style="max-width: 900px;">
+    <section class="box p-4">
+        <form method="post">
+            <section class="columns is-variable is-2 mb-2">
+                <section class="column">
+                    <article class="field mb-2">
+                        <input type="hidden" name="tag_id" value="{{ tag.id }}">
+                        <label class="label is-small">Nombre</label>
+                        <div class="control">
+                            <input class="input is-small" type="text" name="nombre" required value="{{ tag.nombre }}">
+                        </div>
+                    </article>
+                </section>
+            </section>
+            
+            <!-- Botones -->
+            <section class="field is-grouped mt-4">
+                <article class="control">
+                    <button class="button is-primary is-small" type="submit">Guardar cambios</button>
+                </article>
+                <article class="control">
+                    <a class="button is-light is-small" href="{{ url_for('tags.tags') }}">Cancelar</a>
+                </article>
+            </section>
+        </form>
+    </section>
+</main>
+{% endblock %}

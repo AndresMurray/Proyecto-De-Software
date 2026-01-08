@@ -1,0 +1,46 @@
+/* Estilos para el listado de sitios históricos */
+
+/* Miniaturas de imágenes */
+.sitio-thumbnail {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease-in-out;
+}
+
+.sitio-thumbnail:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Placeholder para imágenes sin portada */
+.sitio-thumbnail-placeholder {
+  width: 64px;
+  height: 64px;
+  background-color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 2px dashed #dbdbdb;
+}
+
+.sitio-thumbnail-placeholder .icon {
+  color: #b5b5b5;
+}
+
+/* Ajuste de ancho de columna de imagen */
+.table td.imagen-column {
+  width: 80px;
+  padding: 0.5rem;
+  vertical-align: middle;
+}
+
+/* Responsive: ocultar imágenes en móvil para ahorrar espacio */
+@media screen and (max-width: 768px) {
+  .imagen-column {
+    display: none;
+  }
+}

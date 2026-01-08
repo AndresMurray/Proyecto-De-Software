@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+
+{% block title %}Detalle de Reseña{% endblock %}
+{% block content %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='reseñas.css') }}">
+    <div class="card-container">
+        <div class="card">
+            <h1>Detalle de Reseña</h1>
+
+            <p><strong>Sitio / Establecimiento:</strong>
+                {{ nombre_sitio }}
+            </p>
+
+            <p><strong>Usuario:</strong>
+                {{ nombre_usuario }}
+            </p>
+
+            <p>
+                <strong>Calificación:</strong>
+                {{ reseña.puntuacion or 0 }} / 5
+                <span class="stars" aria-hidden="true">
+                    {% for i in range(1, 6) %}
+                        {% if i <= (reseña.puntuacion or 0) %}
+                            <span class="star star-filled">★</span>
+                        {% else %}
+                            <span class="star">☆</span>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+            </p>
+
+            <p>
+                <strong>Contenido:</strong>
+                <div class="review-content">
+                    {{ reseña.descripcion }}
+                </div>
+            </p>
+
+            <p><strong>Fecha de creación:</strong>
+                {% if reseña.created_at %}
+                    {{ reseña.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                {% else %}
+                    —
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Estado actual:</strong>
+                <span class="chip chip-{{ (reseña.estado or ( 'Aprobada' if reseña.aprobada else 'Pendiente' ) ).lower() }}" aria-label="Estado: {{ reseña.estado or ( 'Aprobada' if reseña.aprobada else 'Pendiente' ) }}">
+                    {{ reseña.estado or ( 'Aprobada' if reseña.aprobada else 'Pendiente' ) }}
+                </span>
+            </p>
+
+            {% if reseña.motivo %}
+                <div class="motivo">
+                    <strong>Motivo de rechazo:</strong> {{ reseña.motivo }}
+                </div>
+            {% endif %}
+        </div>
+
+        <a href="{{ return_url or url_for('reseñas.listar_reseñas') }}" class="button is-primary is-small" role="button" aria-label="Volver al listado" style="background-color:#0a58ca;color:#fff;padding:6px 10px;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+            <svg class="icon-left" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Volver al listado</span>
+        </a>
+    </div>
+{% endblock %}

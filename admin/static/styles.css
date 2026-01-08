@@ -1,0 +1,505 @@
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+    --danger-color: #e74c3c;
+    --light-bg: #ecf0f1;
+    --dark-bg: #34495e;
+    --sidebar-width: 240px;
+    --topbar-height: 60px;
+    --border-radius: 8px;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: white;
+    color: #333;
+    line-height: 1.6;
+    display: grid;
+    min-height: 100vh;
+}
+
+/* Layout con sidebar (usuario autenticado) */
+body.has-sidebar {
+    grid-template-rows: var(--topbar-height) 1fr;
+    grid-template-columns: var(--sidebar-width) 1fr;  
+    grid-template-areas: 
+        "topbar topbar"
+        "sidebar content";
+}
+
+/* Layout sin sidebar (usuario no autenticado) */
+body.no-sidebar {
+    grid-template-rows: var(--topbar-height) 1fr;
+    grid-template-columns: 1fr;  
+    grid-template-areas: 
+        "topbar"
+        "content";
+}
+
+.topbar {
+    grid-area: topbar;
+    background: white;
+    border-bottom: 1px solid #e0e6ed;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 1000;
+    box-shadow: var(--shadow);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.logo i {
+    font-size: 24px;
+    color: var(--secondary-color);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.user-dropdown {
+    position: relative;
+}
+
+.user-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    padding: 8px 12px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--primary-color);
+}
+
+.user-btn:hover {
+    background-color: var(--light-bg);
+}
+
+.user-btn i.fa-user-circle {
+    font-size: 24px;
+    color: var(--secondary-color);
+}
+
+.sidebar {
+    grid-area: sidebar;
+    width: var(--sidebar-width);  
+    background: white;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-menu {
+    list-style: none;
+    width: 100%;
+}
+
+.menu-item {
+    width: 100%;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 15px 20px;
+    color: #666;
+    text-decoration: none;
+    transition: var(--transition);
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 50px;
+}
+
+.menu-link:hover {
+    background-color: #f8f9fa;
+    color: var(--secondary-color);
+}
+
+.menu-link.active {
+    background-color: rgba(52, 152, 219, 0.1);
+    color: var(--secondary-color);
+    border-right: 4px solid var(--secondary-color);
+}
+
+.menu-link i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    margin-right: 15px;
+}
+
+.menu-link span {
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+}
+
+.main-content {
+    grid-area: content;
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+}
+
+.content {
+    flex: 1;
+    padding: 20px;
+}
+
+.footer {
+    background: white;
+    border-top: 1px solid #e0e6ed;
+    padding: 10px 20px;
+    margin-top: auto;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #666;
+    font-size: 12px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 auto;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+th, td {
+    padding: 12px 10px;
+    border: 1px solid #e0e0e0;
+    text-align: center;
+}
+
+th {
+    background-color: #007BFF;
+    color: #fff;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+tr:hover {
+    background-color: #e9f5ff;
+}
+
+.formUsuarios {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+.usuariosInput {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 200px;
+}
+.usuariosSelect {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.formButton {
+    padding: 7px 16px;
+    background-color: #007BFF;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+
+}
+
+.formButton:hover {
+    background-color: #0056b3;
+}
+
+/* Login Card Styles */
+.login-card {
+        max-width: none;
+        margin: 0;
+        min-height: calc(100vh - 120px);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .login-card .card-content {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+    }
+    
+    .login-card .card-content form {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .login-card .field:not(:last-child) {
+        margin-bottom: 2rem;
+    }
+    
+    .login-card .input {
+        font-size: 1.1rem;
+        padding: 1rem;
+    }
+    
+    .login-card .button.is-primary {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+    }
+
+/* Responsive básico */
+.mobile-menu-toggle {
+    background: none !important;
+    border: none !important;
+    color: var(--primary-color) !important;
+    padding: 8px !important;
+    cursor: pointer !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: var(--border-radius) !important;
+    transition: var(--transition) !important;
+}
+
+.mobile-menu-toggle:hover {
+    background-color: var(--light-bg) !important;
+}
+
+.mobile-menu-toggle i {
+    font-size: 18px !important;
+}
+
+@media (max-width: 767px) {
+    .mobile-menu-toggle {
+        display: flex !important;
+    }
+    body {
+        grid-template-columns: 1fr;
+        grid-template-areas: 
+            "topbar"
+            "content";
+    }
+    .is-flex-direction-column-mobile {
+        flex-direction: column !important;
+    }
+  
+    .is-flex-direction-column-mobile .button {
+        margin-bottom: 0.25rem !important;
+    }
+    
+    .sidebar {
+        position: fixed;
+        top: var(--topbar-height);
+        left: 0;
+        height: calc(100vh - var(--topbar-height));
+        transform: translateX(-100%);
+        z-index: 999;
+        transition: transform 0.3s ease;
+    }
+    
+    .sidebar.is-active {
+        transform: translateX(0) !important;
+    }
+    
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+        display: none;
+    }
+    
+    .sidebar-overlay.is-active {
+        display: block !important;
+    }
+    
+    body.sidebar-open {
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+    }
+    .sidebar.is-active {
+        display: flex !important;
+    }
+    .login-card {
+    margin: 0 10px;
+    border-radius: 8px;
+    }
+
+    .login-card .card-content {
+        padding: 1.5rem;
+    }
+
+    .login-card .card-header {
+        padding: 1.25rem;
+    }
+
+    .login-card .card-header-title {
+        font-size: 1.3rem;
+    }
+}
+    
+.content {
+    padding: 15px;
+}
+
+.topbar {
+    padding: 0 10px;
+}
+
+/* Tablets (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+    :root {
+        --sidebar-width: 200px;
+    }
+    
+    .content {
+        padding: 18px;
+    }
+    
+    /* Login responsive en tablet */
+    .login-card {
+        margin: 0 20px;
+    }
+    
+    .login-card .card-content {
+        padding: 1.75rem;
+    }
+    .mobile-menu-toggle {
+        display: none !important;
+    }
+}
+
+.info-item {
+  display: flex;
+  align-items: baseline; /* Alinea el texto en la línea base */
+  margin-bottom: 0.75rem;
+}
+
+/* Estilos para listas de definición */
+dl {
+  margin: 0;
+}
+
+.info-item dt {
+  font-weight: bold;
+  margin: 0;
+  padding: 0;
+  margin-right: 0.25rem; /* Espacio mínimo entre etiqueta y valor */
+}
+
+.info-item dd {
+  margin: 0;
+  padding: 0;
+  flex: 1; /* Ocupa el resto del espacio disponible */
+}
+
+/* CSS para dropdown de Bulma */
+.dropdown .dropdown-menu {
+    display: none !important;
+}
+
+.dropdown.is-active .dropdown-menu {
+    display: block !important;
+}
+
+.dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 20 !important;
+    min-width: 12rem !important;
+    padding-top: 4px !important;
+}
+
+.dropdown-content {
+    background-color: white !important;
+    border-radius: 4px !important;
+    box-shadow: 0 0.5em 1em -0.125em rgba(10,10,10,.1) !important;
+    padding: 0.5rem 0 !important;
+}
+
+/* Botón "fachero" para volver al listado */
+.btn-fachero {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #6dd5fa 0%, #2980b9 100%);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(41,128,185,0.25);
+    text-decoration: none;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    border: none;
+}
+
+.btn-fachero .icon-left {
+    width: 18px;
+    height: 18px;
+    color: rgba(255,255,255,0.95);
+    flex-shrink: 0;
+    transform: translateX(-1px);
+}
+
+.btn-fachero:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(41,128,185,0.28);
+    opacity: 0.98;
+}
+
+.btn-fachero:active {
+    transform: translateY(-1px) scale(0.995);
+}
+
+.btn-fachero:focus {
+    outline: 3px solid rgba(41,128,185,0.18);
+    outline-offset: 3px;
+}

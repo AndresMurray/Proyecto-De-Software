@@ -1,0 +1,300 @@
+{% extends 'layout.html' %}
+{% block title %}Reseñas{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='resenas-listar.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container my-4 resenas-listar">
+
+  <section aria-labelledby="filtros">
+    <h2 id="filtros" class="subtitle">Filtros de búsqueda</h2>
+    <form id="filtros-form" method="get" action="{{ url_for('reseñas.listar_reseñas') }}">
+      <fieldset class="box mb-5">
+        <legend class="is-sr-only">Opciones de filtrado</legend>
+        <div class="columns is-multiline">
+
+          <!-- Sitio -->
+          <article class="column is-12-mobile is-6-tablet is-4-desktop">
+            <label class="label" for="sitio">Sitio</label>
+            <div class="select is-fullwidth">
+              <select id="sitio" name="sitio">
+                <option value="">Seleccione un sitio</option>
+                {% for s in sitios %}
+                  <option value="{{ s.id }}" {% if request.args.get('sitio') == (s.id|string) %}selected{% endif %}>{{ s.nombre }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </article>
+
+          <!-- Calificación (selector único) -->
+          <article class="column is-12-mobile is-6-tablet is-4-desktop">
+            <label class="label" for="calificacion">Calificación</label>
+            <div class="select is-fullwidth">
+              <select id="calificacion" name="calificacion">
+                <option value="" {% if request.args.get('calificacion','') == '' %}selected{% endif %}>Todas</option>
+                {% for v in range(1,6) %}
+                  <option value="{{ v }}" {% if request.args.get('calificacion') == v|string %}selected{% endif %}>{{ v }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </article>
+
+          <!-- Estado de reseña -->
+          <article class="column is-12-mobile is-6-tablet is-4-desktop">
+            <label class="label" for="estado">Estado</label>
+            <div class="select is-fullwidth">
+              <select id="estado" name="estado">
+                <option value="">Todos</option>
+                <option value="Pendiente" {% if request.args.get('estado') == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                <option value="Aprobada" {% if request.args.get('estado') == 'Aprobada' %}selected{% endif %}>Aprobada</option>
+                <option value="Rechazada" {% if request.args.get('estado') == 'Rechazada' %}selected{% endif %}>Rechazada</option>
+              </select>
+            </div>
+          </article>
+
+          <!-- Fecha desde / hasta -->
+          <article class="column is-12-mobile is-6-tablet is-4-desktop">
+            <label class="label" for="fecha_desde">Fecha desde</label>
+            <input id="fecha_desde" class="input" type="date" name="fecha_desde" value="{{ request.args.get('fecha_desde','') }}">
+          </article>
+          <article class="column is-12-mobile is-6-tablet is-4-desktop">
+            <label class="label" for="fecha_hasta">Fecha hasta</label>
+            <input id="fecha_hasta" class="input" type="date" name="fecha_hasta" value="{{ request.args.get('fecha_hasta','') }}">
+          </article>
+
+          <!-- Usuario -->
+          <article class="column is-12-mobile is-6-tablet is-4-desktop">
+            <label class="label" for="usuario">Usuario</label>
+            <input id="usuario" class="input" type="text" name="usuario" placeholder="Email" value="{{ request.args.get('usuario','') }}">
+          </article>
+        </div>
+
+        <!-- Botones -->
+        <footer class="field is-grouped is-justify-content-center mt-4">
+          <button type="submit" class="button is-link">
+            <span class="icon"><i class="fas fa-search"></i></span>
+            <span>Buscar</span>
+          </button>
+          <a href="{{ url_for('reseñas.listar_reseñas') }}" class="button is-light">Limpiar</a>
+        </footer>
+      </fieldset>
+    </form>
+  </section>
+
+<section aria-labelledby="ordenamiento">
+  <h2 id="ordenamiento" class="subtitle">Opciones de ordenamiento</h2>
+  <form id="ordenamiento-form" method="get" action="{{ url_for('reseñas.listar_reseñas') }}">
+    <!-- Con esto se preservan los filtros existentes -->
+    {% for key, value in request.args.items() %}
+      {% if key not in ['ordenar_por_fecha', 'ordenar_por_calificacion', 'pagina'] %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}">
+      {% endif %}
+    {% endfor %}
+
+    <fieldset class="box mb-5">
+      <legend class="is-sr-only">Opciones de ordenamiento</legend>
+      <div class="columns is-multiline is-centered">
+        <!-- Ordenar por fecha -->
+        <article class="column is-12-mobile is-6-tablet is-4-desktop">
+          <label class="label" for="ordenar_por_fecha">Ordenar por fecha</label>
+          <div class="select is-fullwidth">
+            <select id="ordenar_por_fecha" name="ordenar_por_fecha">
+              <option value="">Sin orden</option>
+              <option value="fecha_desc" {% if request.args.get('ordenar_por_fecha') == 'fecha_desc' %}selected{% endif %}>Fecha más reciente</option>
+              <option value="fecha_asc" {% if request.args.get('ordenar_por_fecha') == 'fecha_asc' %}selected{% endif %}>Fecha más antigua primero</option>
+            </select>
+          </div>
+        </article>
+        
+        <!-- Ordenar por calificación -->
+        <article class="column is-12-mobile is-6-tablet is-4-desktop">
+          <label class="label" for="ordenar_por_calificacion">Ordenar por calificación</label>
+          <div class="select is-fullwidth">
+            <select id="ordenar_por_calificacion" name="ordenar_por_calificacion">
+              <option value="">Sin orden</option>
+              <option value="calificacion_desc" {% if request.args.get('ordenar_por_calificacion') == 'calificacion_desc' %}selected{% endif %}>Mayor calificación</option>
+              <option value="calificacion_asc" {% if request.args.get('ordenar_por_calificacion') == 'calificacion_asc' %}selected{% endif %}>Menor calificación</option>
+            </select>
+          </div>
+        </article>
+      </div>
+
+      <!-- Botón Aplicar -->
+      <footer class="field is-grouped is-justify-content-center mt-4">
+        <button type="submit" class="button is-link">
+          <span class="icon"><i class="fas fa-sort"></i></span>
+          <span>Aplicar ordenamiento</span>
+        </button>
+      </footer>
+    </fieldset>
+  </form>
+</section>
+
+  {% if reseñas %}
+  <div class="table-container">
+    <table class="table is-fullwidth is-striped is-hoverable">
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th>Sitio</th>
+          <th>Email de Usuario</th>
+          <th>Calificación</th>
+          <th>Fecha de creacion</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+          {% for r in reseñas %}
+            {% set sitio = (sitios | selectattr('id','equalto', r.id_sitio) | first) %}
+            {% set user  = (users  | selectattr('id','equalto', r.id_persona) | first) %}
+            <tr>
+              <td>
+                {% if r.estado == 'Aprobada' %}
+                  <span class="badge badge--aprobada">Aprobada</span>
+                {% elif r.estado == 'Pendiente' %}
+                  <span class="badge badge--pendiente">Pendiente</span>
+                {% elif r.estado == 'Rechazada' %}
+                  <span class="badge badge--rechazada">Rechazada</span>
+                {% else %}
+                  <span class="badge">{{ r.estado }}</span>
+                {% endif %}
+              </td>
+              <td>{{ sitio.nombre }}</td>
+              <td>
+                {{ user.email }}
+              </td>
+              <td>{{ r.puntuacion }}</td>
+              <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '' }}</td>
+              <td class="text-end">
+                <nav aria-label="acciones reseña">
+                  <ul class="buttons are-small is-flex-direction-column-mobile" style="gap:4px; list-style:none; padding:0; margin:0;">
+                    {% if has_permission("review_show") %}
+                      <li>
+                        <a href="{{ url_for('reseñas.detalle_reseña', id_resena=r.id, **request.args.to_dict(flat=True)) }}" class="button is-primary is-small" role="button" aria-label="Ver detalle" style="background-color:#0a58ca;color:#fff;">
+                           Ver detalle
+                        </a>
+                      </li>
+                    {% endif %}
+
+                    {% if (r.estado == 'Pendiente' and has_permission("review_approve")) %}
+                      <li>
+                        <form id="delete-form-approve-{{ r.id }}" method="post" action="{{ url_for('reseñas.aprobar_reseña', id_resena=r.id) }}" style="display:inline;">
+                          {# Button triggers modal; modal will submit this form on confirm #}
+                          <button type="button" class="button is-success is-small delete-btn" data-tag-id="approve-{{ r.id }}" data-tag-name="{{ sitio.nombre }}" data-action="approve">Aprobar</button>
+                        </form>
+                      </li>
+                    {% endif %}
+
+                    {% if (r.estado == 'Pendiente' and has_permission("review_reject")) %}
+                      <li>
+                        <form id="delete-form-reject-{{ r.id }}" method="post" action="{{ url_for('reseñas.rechazar_reseña', id_resena=r.id) }}" style="display:inline;">
+                          <input type="hidden" name="motivo" value="">
+                          <button type="button" class="button is-warning is-small delete-btn" data-tag-id="reject-{{ r.id }}" data-tag-name="{{ sitio.nombre }}" data-action="reject">Rechazar</button>
+                        </form>
+                      </li>
+                    {% endif %}
+
+                    {% if (r.estado != 'Pendiente' and has_permission("review_destroy")) %}
+                      <li>
+                        <form id="delete-form-delete-{{ r.id }}" method="post" action="{{ url_for('reseñas.eliminar_reseña', id_resena=r.id) }}" style="display:inline;">
+                          <!-- use modal flow: button opens modal, modal will submit this form on confirm -->
+                          <button type="button" class="button is-danger is-small delete-btn" data-tag-id="delete-{{ r.id }}" data-tag-name="{{ sitio.nombre }}" data-action="delete">Eliminar</button>
+                        </form>
+                      </li>
+                    {% endif %}
+                  </ul>
+                </nav>
+              </td>
+            </tr>
+          {% endfor %}
+      </tbody>
+    </table>
+  </div>
+      <!-- Paginación -->
+      <nav class="pagination is-centered mt-4" role="navigation" aria-label="paginación">
+        {% set filtros = {} %}
+        {% for key in request.args.keys() %}
+          {% if key != 'pagina' %}
+            {% set values = request.args.getlist(key) %}
+            {% if values|length > 1 %}
+              {% set _ = filtros.update({key: values}) %}
+            {% else %}
+              {% set _ = filtros.update({key: values[0]}) %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+
+        <!-- Botón Anterior -->
+        {% if page > 1 %}
+          <a class="pagination-previous" href="{{ url_for('reseñas.listar_reseñas', pagina=page-1, **filtros) }}">Anterior</a>
+        {% else %}
+          <a class="pagination-previous" disabled>Anterior</a>
+        {% endif %}
+
+        <!-- Botón Siguiente -->
+        {% if page < total_pages %}
+          <a class="pagination-next" href="{{ url_for('reseñas.listar_reseñas', pagina=page+1, **filtros) }}">Siguiente</a>
+        {% else %}
+          <a class="pagination-next" disabled>Siguiente</a>
+        {% endif %}
+
+        <!-- Lista de páginas -->
+        <ul class="pagination-list">
+          {% for p in range(1, total_pages + 1) %}
+            <li>
+              <a class="pagination-link {% if p == page %}is-current{% endif %}"
+              href="{{ url_for('reseñas.listar_reseñas', pagina=p, **filtros) }}">
+                {{ p }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+  {% else %}
+    <div class="card card-body has-text-centered" role="status" aria-live="polite">
+      <p class="mb-0">No hay reseñas disponibles</p>
+    </div>
+  {% endif %}
+
+  <div class="results-bottom">
+    <div class="results-text">Resultados</div>
+    <div class="count-badge">{{ reseñas|length }}</div>
+  </div>
+  <!-- Reuse modal from static/menu_tags.js -->
+  <section class="modal" id="delete-modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">
+          <span class="icon has-text-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+          </span>
+          <span>Confirmar acción</span>
+        </p>
+        <button class="delete" aria-label="close" id="modal-close"></button>
+      </header>
+      <section class="modal-card-body">
+        <div class="content">
+          <p class="has-text-weight-semibold">¿Estás seguro de que quieres continuar con la acción sobre la reseña del sitio: <strong id="tag-name-display"></strong>?</p>
+          <p class="has-text-grey">Esta acción no se puede deshacer.</p>
+          <div id="modal-motivo-container" style="display:none; margin-top:0.75rem;">
+            <label class="label">Motivo del rechazo</label>
+            <textarea id="modal-motivo" class="textarea" placeholder="Escribe el motivo del rechazo aquí..."></textarea>
+          </div>
+        </div>
+      </section>
+      <footer class="modal-card-foot">
+        <button class="button is-danger" id="confirm-delete">
+          <span class="icon">
+            <i class="fas fa-trash"></i>
+          </span>
+          <span>Sí, eliminar</span>
+        </button>
+        <button class="button" id="cancel-delete">Cancelar</button>
+      </footer>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='menu_tags.js') }}"></script>
+</div>
+{% endblock %}

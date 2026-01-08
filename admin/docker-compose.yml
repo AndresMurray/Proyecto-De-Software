@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: minio-server
+    # 9000: API (S3) | 9001: Consola Web
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      # Crea la carpeta 'minio_data' para guardar las fotos permanentemente
+      - ./minio_data:/data
+    environment:
+      # Claves de acceso para desarrollo local (¡No usar en producción!)
+      MINIO_ROOT_USER: "minioadmin"
+      MINIO_ROOT_PASSWORD: "minioadminpassword"
+      MINIO_SERVER_URL: "http://localhost:9000"
+      MINIO_BROWSER_REDIRECT_URL: "http://localhost:9001"
+    command: server --console-address ":9001" /data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3

@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block title %}Login{% endblock %}
+{% block head %}
+  {{ super() }}
+{% endblock %}
+
+{% block content %}
+<main class="section">
+    <div class="columns is-centered">
+      <div class="column is-full-desktop is-full-tablet is-full-mobile">
+        {% if is_authenticated() %}
+          <article class="notification is-info">
+            <p>Ya has iniciado sesión como <strong>{{ get_current_user_email() }}</strong>.</p>
+            <a href="{{ url_for('auth.logout') }}" class="button is-light is-small">Cerrar sesión</a>
+          </article>
+        {% else %}
+          <article class="card login-card">
+            <header class="card-header">
+              <h1 class="card-header-title is-centered">
+                <span>Iniciar sesión</span>
+              </h1>
+            </header>
+            <section class="card-content">
+              <form action="{{ url_for('auth.authenticate') }}" method="POST">
+                <fieldset>
+                  <legend class="is-sr-only">Credenciales de acceso</legend>
+                  
+                  <div class="field">
+                    <label class="label" for="email">Email</label>
+                    <div class="control has-icons-left">
+                      <input 
+                        class="input" 
+                        type="email" 
+                        id="email"
+                        name="email" 
+                        placeholder="Ingresa tu email" 
+                        required 
+                        autocomplete="email"
+                      />
+                      <span class="icon is-small is-left">
+                        <i class="fas fa-envelope"></i>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="label" for="password">Contraseña</label>
+                    <div class="control has-icons-left">
+                      <input 
+                        class="input" 
+                        type="password" 
+                        id="password"
+                        name="password" 
+                        placeholder="Ingresa tu contraseña" 
+                        required 
+                        autocomplete="current-password"
+                      />
+                      <span class="icon is-small is-left">
+                        <i class="fas fa-lock"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <button type="submit" class="button is-primary is-fullwidth">
+                    <span class="icon">
+                      <i class="fas fa-sign-in-alt"></i>
+                    </span>
+                    <span>Iniciar sesión</span>
+                  </button>
+                </fieldset>
+              </form>
+            </section>
+          </article>
+        {% endif %}
+      </div>
+    </div>
+</main>
+{% endblock %}

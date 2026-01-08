@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block title %}Perfil de Usuario{% endblock %}
+{% block page_title %}Mi Perfil{% endblock %}
+{% block content %}
+
+<div class="container">
+  <div class="columns is-centered">
+    <div class="column is-8">
+      
+      <!-- Tarjeta Principal del Perfil -->
+      <header class="card">
+        <section class="card-content">
+          <section class="media">
+            <article class="media-left">
+              <figure class="image is-64x64">
+                <div class="is-rounded has-background-primary is-flex is-align-items-center is-justify-content-center" style="width: 64px; height: 64px;">
+                  <i class="fas fa-user"></i>
+                </div>
+              </figure>
+            </article>
+            <article class="media-content">
+              <p class="subtitle is-6">Mi perfil</p>
+              <span class="tag {% if session.get('role') == 'admin' %}is-danger{% elif session.get('role') == 'editor' %}is-warning{% else %}is-info{% endif %}">
+                <i class="fas fa-user-shield mr-1"></i>
+                {{ session.get('role', 'usuario')|title }}
+              </span>
+            </article>
+          </section>
+        </section>
+      </header>
+
+      <!-- Información Detallada -->
+      <main class="card mt-5">
+        <section class="card-header">
+          <p class="card-header-title">
+            <i class="fas fa-info-circle mr-2"></i>
+            Información Personal
+          </p>
+        </section>
+        <section class="card-content">
+          <section class="columns">
+            <section class="column">
+              <article class="field">
+                <label class="label">Nombre</label>
+                <article class="control has-icons-left">
+                  <input class="input" type="text" value="{{ usuario.nombre }}" readonly>
+                  <span class="icon is-small is-left">
+                    <i class="fas fa-user"></i>
+                  </span>
+                </article>
+              </article>
+            </section>
+            <section class="column">
+              <article class="field">
+                <label class="label">Apellido</label>
+                <div class="control has-icons-left">
+                  <input class="input" type="text" value="{{ usuario.apellido }}" readonly>
+                  <span class="icon is-small is-left">
+                    <i class="fas fa-user"></i>
+                  </span>
+                </div>
+              </article>
+            </section>
+          </section>
+
+          <section class="field">
+            <label class="label">Correo Electrónico</label>
+            <article class="control has-icons-left">
+              <input class="input" type="email" value="{{ usuario.email }}" readonly>
+              <span class="icon is-small is-left">
+                <i class="fas fa-envelope"></i>
+              </span>
+            </article>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

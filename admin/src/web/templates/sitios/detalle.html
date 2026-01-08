@@ -1,0 +1,275 @@
+{% extends 'layout.html' %}
+{% block title %}Detalle Sitio Histórico{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sitio-detalle.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/image-upload.css') }}">
+{% endblock %}
+{% block content %}
+<section class="site-detail">
+	<header class="mb-5">
+		<h1 class="title is-2-desktop is-3-mobile has-text-primary">
+		<span class="icon-text">
+			<span class="icon">
+			<i class="fas fa-landmark"></i>
+			</span>
+			<span class="mr-0-mobile">{{ sitio.nombre }}</span>
+		</span>
+		</h1>
+	</header>
+
+	<div class="columns is-multiline mb-4-mobile">
+		<section class="column is-half-desktop is-full-mobile box">
+			<h2 class="subtitle is-4">Descripción</h2>
+			<dl >
+				<div class="info-item">
+				<dt><strong>Breve:</strong></dt>
+				<dd class="mb-4">{{ sitio.descripcion_breve }}</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Completa:</strong></dt>
+				<dd>{{ sitio.descripcion_completa }}</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Tags:</strong></dt>
+				<dd>
+					{% if tags %}
+						<div class="tags">
+							{% for tag in tags %}
+							<span class="tag is-medium is-info is-light">
+								{{ tag.nombre }}
+							</span>
+							{% endfor %}
+						</div>
+					{% else %}
+						<span class="has-text-grey">Sin tags asignados</span>
+					{% endif %}
+				</dd>
+				</div>
+			</dl>
+		</section>
+		
+		<section class="column is-half-desktop is-full-mobile mb-4-mobile box">
+			<h2 class="subtitle is-4">Información General</h2>
+			<dl>
+				<div class="info-item">
+				<dt><strong>Estado de conservación:</strong></dt>
+				<dd>
+					<span class="tag is-info">{{ sitio.estado_conservacion }}</span>
+				</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Año de inauguración:</strong></dt>
+				<dd>
+					<data value="{{ sitio.anio_inauguracion }}">{{ sitio.anio_inauguracion }}</data>
+				</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Categoría:</strong></dt>
+				<dd>
+					<span class="tag is-primary">
+						{% if sitio.categorias_asociadas and sitio.categorias_asociadas|length > 0 %}
+							{{ sitio.categorias_asociadas[0].categoria_nombre }}
+						{% else %}
+							-
+						{% endif %}
+					</span>
+				</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Fecha de registro:</strong></dt>
+				<dd>
+					<time datetime="{{ sitio.fecha_registro }}">{{ sitio.fecha_registro }}</time>
+				</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Visible:</strong></dt>
+				<dd>
+					{% if sitio.visible %}
+					<span class="tag is-success">Sí</span>
+					{% else %}
+					<span class="tag is-warning">No</span>
+					{% endif %}
+				</dd>
+				</div>
+			</dl>
+		</section>
+		
+		<section class="column is-full box">
+		<h2 class="subtitle is-5">Ubicación</h2>
+		<div class="columns is-mobile">
+			<div class="column">
+			<dl>
+				<div class="info-item">
+				<dt><strong>Ciudad:</strong></dt>
+				<dd>{{ sitio.ciudad.nombre if sitio.ciudad else '' }}</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Provincia:</strong></dt>
+				<dd>{{ sitio.provincia }}</dd>
+				</div>
+			</dl>
+			</div>
+			<div class="column">
+			<dl>
+				<div class="info-item">
+				<dt><strong>Latitud:</strong></dt>
+				<dd>
+					<data value="{{ sitio.lat }}">{{ sitio.lat }}</data>
+				</dd>
+				</div>
+				<div class="info-item">
+				<dt><strong>Longitud:</strong></dt>
+				<dd>
+					<data value="{{ sitio.lon }}">{{ sitio.lon }}</data>
+				</dd>
+				</div>
+			</dl>
+			</div>
+		</div>
+		<div id="map" style="height: 300px; width: 100%; margin-top: 1rem;"></div>
+		<script>
+			document.addEventListener('DOMContentLoaded', function() {
+				var lat = parseFloat("{{ sitio.lat|default('') }}");
+				var lon = parseFloat("{{ sitio.lon|default('') }}");
+				if (!isNaN(lat) && !isNaN(lon)) {
+					var map = L.map('map').setView([lat, lon], 15);
+					L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+						maxZoom: 19,
+						attribution: '© OpenStreetMap contributors'
+					}).addTo(map);
+					L.marker([lat, lon]).addTo(map);
+				}
+			});
+		</script>
+		<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+		<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+		</section>
+	</div>
+
+	<!-- Sección de Imágenes -->
+	{% if sitio.imagenes_relacionadas and sitio.imagenes_relacionadas|length > 0 %}
+	<section class="box">
+		<h2 class="subtitle is-4 mb-4">
+			<span class="icon-text">
+				<span class="icon">
+					<i class="fas fa-images"></i>
+				</span>
+				<span>Galería de Imágenes ({{ sitio.imagenes_relacionadas|length }}/10)</span>
+			</span>
+		</h2>
+		
+		<div class="columns is-multiline">
+			{% for imagen in sitio.imagenes_relacionadas %}
+			<div class="column is-one-third-desktop is-half-tablet is-full-mobile">
+				<div class="card" onclick="openImageModal('{{ imagen.get_url_presignada() }}', '{{ imagen.titulo or sitio.nombre }}', '{{ imagen.descripcion or '' }}', {{ 'true' if imagen.es_portada else 'false' }})" style="cursor: pointer;">
+					<div class="card-image">
+						<figure class="image is-16by9">
+							<img src="{{ imagen.get_url_presignada() }}" 
+							     alt="{{ imagen.titulo or sitio.nombre }}"
+							     style="object-fit: cover;">
+						</figure>
+						{% if imagen.es_portada %}
+						<span class="tag is-success is-medium" 
+						      style="position: absolute; top: 10px; right: 10px; z-index: 10;">
+							<span class="icon">
+								<i class="fas fa-star"></i>
+							</span>
+							<span>Portada</span>
+						</span>
+						{% endif %}
+					</div>
+					<div class="card-content">
+						<p class="title is-6 mb-2">{{ imagen.titulo or 'Sin título' }}</p>
+						{% if imagen.descripcion %}
+						<p class="subtitle is-7 has-text-grey">{{ imagen.descripcion }}</p>
+						{% endif %}
+						<p class="is-size-7 has-text-grey-light mt-2">
+							<span class="icon-text">
+								<span class="icon">
+									<i class="fas fa-calendar"></i>
+								</span>
+								<span>{{ imagen.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</span>
+							</span>
+						</p>
+					</div>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</section>
+	
+	<!-- Modal para visualizar imagen en tamaño completo -->
+	<div id="imageModal" class="modal">
+		<div class="modal-background" onclick="closeImageModal()"></div>
+		<div class="modal-content" style="max-width: 90%; max-height: 90vh;">
+			<div class="box">
+				<img id="modalImage" src="" alt="" style="width: 100%; height: auto; max-height: 70vh; object-fit: contain;">
+				<div class="content mt-4">
+					<p class="title is-5" id="modalTitle"></p>
+					<p class="subtitle is-6 has-text-grey" id="modalDescription"></p>
+					<span id="modalPortadaBadge" class="tag is-success" style="display: none;">
+						<span class="icon"><i class="fas fa-star"></i></span>
+						<span>Imagen de Portada</span>
+					</span>
+				</div>
+			</div>
+		</div>
+		<button class="modal-close is-large" aria-label="close" onclick="closeImageModal()"></button>
+	</div>
+	<script>
+		function openImageModal(url, title, description, isPortada) {
+			const modalImage = document.getElementById('modalImage');
+			modalImage.src = url;
+			modalImage.alt = title || 'Imagen del sitio histórico';
+			document.getElementById('modalTitle').textContent = title;
+			document.getElementById('modalDescription').textContent = description;
+			document.getElementById('modalPortadaBadge').style.display = isPortada ? 'inline-flex' : 'none';
+			document.getElementById('imageModal').classList.add('is-active');
+		}
+		
+		function closeImageModal() {
+			document.getElementById('imageModal').classList.remove('is-active');
+		}
+		
+		// Cerrar modal con tecla ESC
+		document.addEventListener('keydown', function(event) {
+			if (event.key === 'Escape') {
+				closeImageModal();
+			}
+		});
+	</script>
+	{% else %}
+	<section class="box has-text-centered">
+		<p class="has-text-grey">
+			<span class="icon is-large">
+				<i class="fas fa-image fa-3x"></i>
+			</span>
+		</p>
+		<p class="title is-5 has-text-grey">No hay imágenes disponibles</p>
+		<p class="subtitle is-6 has-text-grey-light">Este sitio aún no tiene imágenes cargadas. Puede agregar imágenes desde el modo edición.</p>
+	</section>
+	{% endif %}
+
+	<nav class="buttons is-centered mt-5" role="navigation" aria-label="Acciones del sitio">
+		<a href="{{ url_for('sitios.listar_sitios') }}" class="button is-light">
+		<span class="icon">
+			<i class="fas fa-arrow-left"></i>
+		</span>
+		<span>Volver al listado</span>
+		</a>
+		<a href="{{ url_for('sitios.editar_sitio', id=sitio.id) }}" class="button is-warning">
+		<span class="icon">
+			<i class="fas fa-edit"></i>
+		</span>
+		<span>Editar</span>
+		</a>
+		<a href="{{ url_for('historiales.listar_historiales_sitio', id_sitio=sitio.id) }}" class="button is-info">
+		<span class="icon">
+			<i class="fas fa-history"></i>
+		</span>
+		<span>Ver historial</span>
+		</a>
+	</nav>
+</section>
+
+{% endblock %}

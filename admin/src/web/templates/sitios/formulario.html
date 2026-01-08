@@ -1,0 +1,475 @@
+{% extends 'layout.html' %}
+{% block title %}{% if modo == 'crear' %}Nuevo Sitio{% else %}Editar Sitio{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/image-upload.css') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="container">
+    <header class="mb-5">
+      <h1 class="title is-3">
+        {% if modo == 'crear' %}Nuevo Sitio Histórico{% else %}Editar Sitio Histórico{% endif %}
+      </h1>
+    </header>
+
+    <form method="post" enctype="multipart/form-data" role="form" aria-label="{% if modo == 'crear' %}Formulario para crear sitio histórico{% else %}Formulario para editar sitio histórico{% endif %}">
+      <fieldset>
+        <div class="columns is-multiline">
+
+        <div class="column is-half">
+            <label class="label" for="nombre">Nombre</label>
+            <div class="control">
+              <input class="input" type="text" name="nombre" id="nombre" required
+                aria-describedby="nombre-help"
+                placeholder="Ingrese el nombre del sitio histórico"
+                value="{{ sitio.nombre if sitio else datos.nombre if datos else '' }}">
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <label class="label" for="categoria">Categoría</label>
+            <div class="control">
+              <select class="input" name="categoria" id="categoria" required aria-describedby="categoria-help">
+                <option value="" disabled {% if not sitio and not datos %}selected{% endif %}>Seleccione una categoría</option>
+                {% for categoria in categorias %}
+                  <option value="{{ categoria.nombre }}"
+                    {% if datos and datos.categoria == categoria.nombre %}selected
+                    {% elif sitio and sitio.categorias_asociadas and sitio.categorias_asociadas[0].categoria_nombre == categoria.nombre %}selected
+                    {% endif %}>
+                    {{ categoria.nombre }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+        </div>
+
+         <!-- Selector de tags -->
+        <div class="column is-full">
+          <label class="label">Seleccionar Tags</label>
+          <div class="control">
+            <input id="tags-search" class="input mb-3" type="text" 
+                  placeholder="Buscar tags..." autocomplete="off">
+            <div id="tags-suggestions" class="box" style="display:none; max-height: 200px; overflow-y: auto;"></div>
+            
+            <div id="selected-tags-display" class="tags mb-3">
+            </div>
+            
+            <input type="hidden" name="selected_tags" id="selected_tags" value="">
+            
+            <!-- Datos del template en atributos data -->
+            <div id="tags-data" style="display: none;"
+                data-all-tags='[{% for tag in tags %}{"id":"{{ tag.id }}","nombre":"{{ tag.nombre }}"}{% if not loop.last %},{% endif %}{% endfor %}]'
+                data-selected-tags='[{% if sitio_tags %}{% for tag in sitio_tags %}{"id":"{{ tag.id }}","nombre":"{{ tag.nombre }}"}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}]'>
+            </div>
+          </div>
+        </div>
+          
+        <script src="{{ url_for('static', filename='tags-selector.js') }}"></script>
+          
+        <div class="column is-full">
+            <label class="label" for="descripcion_breve">Descripción breve</label>
+            <div class="control">
+              <input class="input" type="text" name="descripcion_breve" id="descripcion_breve" required
+                aria-describedby="descripcion-breve-help"
+                placeholder="Resumen corto del sitio histórico"
+                maxlength="200"
+                value="{{ sitio.descripcion_breve if sitio else datos.descripcion_breve if datos else '' }}">
+            </div>
+        </div>
+
+        <div class="column is-full">
+            <label class="label" for="descripcion_completa">Descripción completa</label>
+            <div class="control">
+              <textarea class="textarea" name="descripcion_completa" id="descripcion_completa" required
+                aria-describedby="descripcion-completa-help"
+                placeholder="Descripción detallada del sitio histórico, su importancia y características"
+                rows="4">{{ sitio.descripcion_completa if sitio else datos.descripcion_completa if datos else '' }}</textarea>
+            </div>
+        </div>
+
+      </fieldset>
+
+      <!-- Fieldset de imágenes -->
+      <fieldset class="image-upload-container">
+        <div class="columns is-multiline">
+          <div class="column is-full">
+            <label class="label" for="imagenes">Imágenes del sitio</label>
+            <div class="control">
+              <div class="file has-name is-fullwidth">
+                <label class="file-label">
+                  <input class="file-input" type="file" name="imagenes" id="imagenes" 
+                         accept="image/jpeg,image/jpg,image/png,image/webp" 
+                         multiple
+                         onchange="handleMultipleImageUpload(this)"
+                         aria-describedby="imagenes-help"
+                         data-existing-images-count="{{ sitio.imagenes_relacionadas|length if sitio and sitio.imagenes_relacionadas else 0 }}">
+                  <span class="file-cta">
+                    <span class="file-icon">
+                      <i class="fas fa-upload"></i>
+                    </span>
+                    <span class="file-label">
+                      Seleccionar imágenes…
+                    </span>
+                  </span>
+                  <span class="file-name" id="file-name">
+                    Ningún archivo seleccionado
+                  </span>
+                </label>
+              </div>
+              <p class="help" id="imagenes-help">
+                <strong>Formatos permitidos:</strong> JPG, PNG, WEBP. 
+                <strong>Tamaño máximo:</strong> 5 MB por archivo. 
+                {% if sitio and sitio.imagenes_relacionadas %}
+                <strong>Límite:</strong> {{ 10 - sitio.imagenes_relacionadas|length }} imágenes más ({{ sitio.imagenes_relacionadas|length }}/10 actuales).
+                {% else %}
+                <strong>Límite:</strong> 10 imágenes por sitio.
+                {% endif %}
+              </p>
+            </div>
+            
+            <!-- Vista previa de imágenes seleccionadas -->
+            <div class="mt-4" id="images-preview-container" style="display:none;">
+              <p class="has-text-weight-semibold mb-3 image-counter">
+                Imágenes seleccionadas: <span id="images-count">0</span>
+                <span class="tag is-info ml-2" id="total-size">0 KB</span>
+              </p>
+              <div class="columns is-multiline" id="images-preview"></div>
+            </div>
+            
+            <!-- Imágenes actuales (modo editar) -->
+            {% if sitio and sitio.imagenes_relacionadas %}
+            <div class="mt-4">
+              <div class="is-flex is-justify-content-space-between is-align-items-center mb-3">
+                <p class="has-text-weight-semibold">Imágenes actuales ({{ sitio.imagenes_relacionadas|length }}/10):</p>
+                <button type="button" class="button is-small is-info" onclick="guardarOrdenImagenes()">
+                  <span class="icon is-small">
+                    <i class="fas fa-save"></i>
+                  </span>
+                  <span>Guardar orden</span>
+                </button>
+              </div>
+              <div class="columns is-multiline" id="imagenes-ordenables">
+                {% for imagen in sitio.imagenes_relacionadas %}
+                <div class="column is-one-quarter" data-imagen-id="{{ imagen.id }}">
+                  <div class="card">
+                    <div class="card-image">
+                      <figure class="image is-4by3">
+                        <img src="{{ imagen.get_url_presignada() }}" alt="{{ imagen.titulo or 'Imagen del sitio' }}" 
+                             style="object-fit: cover;">
+                      </figure>
+                      {% if imagen.es_portada %}
+                      <span class="tag is-success portada-badge">
+                        <span class="icon is-small">
+                          <i class="fas fa-star"></i>
+                        </span>
+                        <span>Portada</span>
+                      </span>
+                      {% endif %}
+                      
+                      <!-- Controles de orden -->
+                      <div class="orden-controls">
+                        <button type="button" class="button is-small is-white" 
+                                onclick="moverImagenArriba(this)"
+                                title="Mover arriba"
+                                style="opacity: 0.9;">
+                          <span class="icon is-small">
+                            <i class="fas fa-chevron-up"></i>
+                          </span>
+                        </button>
+                        <button type="button" class="button is-small is-white" 
+                                onclick="moverImagenAbajo(this)"
+                                title="Mover abajo"
+                                style="opacity: 0.9;">
+                          <span class="icon is-small">
+                            <i class="fas fa-chevron-down"></i>
+                          </span>
+                        </button>
+                      </div>
+                      
+                      <button type="button" class="delete" 
+                              style="position:absolute; top:5px; right:5px; z-index:10;"
+                              onclick="eliminarImagenExistente({{ imagen.id }}, {{ 'true' if imagen.es_portada else 'false' }}, '{{ sitio.id }}')"
+                              title="Eliminar imagen"
+                              aria-label="Eliminar imagen"></button>
+                    </div>
+                    <div class="card-content p-3">
+                      <p class="is-size-7 has-text-weight-semibold truncate mb-2" title="{{ imagen.titulo or 'Sin título' }}">
+                        {{ imagen.titulo or 'Sin título' }}
+                      </p>
+                      {% if imagen.descripcion %}
+                      <p class="is-size-7 has-text-grey truncate mb-2" title="{{ imagen.descripcion }}">
+                        {{ imagen.descripcion }}
+                      </p>
+                      {% endif %}
+                      <div class="field">
+                        <div class="control">
+                          <label class="checkbox">
+                            <input type="radio" 
+                                   name="cambiar_portada_visual" 
+                                   value="{{ imagen.id }}"
+                                   {% if imagen.es_portada %}checked data-es-portada-actual="true"{% endif %}
+                                   onchange="cambiarPortadaInmediato(this)">
+                            <span class="is-size-7">Usar como portada</span>
+                          </label>
+                        </div>
+                      </div>
+                      
+                      <!-- Campo oculto para guardar el orden -->
+                      <input type="hidden" name="imagen_orden_{{ imagen.id }}" value="{{ imagen.orden }}" class="imagen-orden-input">
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <script>
+              function moverImagenArriba(button) {
+                const columna = button.closest('.column');
+                const anterior = columna.previousElementSibling;
+                if (anterior) {
+                  columna.parentNode.insertBefore(columna, anterior);
+                  actualizarOrdenVisual();
+                }
+              }
+              
+              function moverImagenAbajo(button) {
+                const columna = button.closest('.column');
+                const siguiente = columna.nextElementSibling;
+                if (siguiente) {
+                  columna.parentNode.insertBefore(siguiente, columna);
+                  actualizarOrdenVisual();
+                }
+              }
+              
+              function actualizarOrdenVisual() {
+                const columnas = document.querySelectorAll('#imagenes-ordenables .column');
+                columnas.forEach((col, index) => {
+                  const input = col.querySelector('.imagen-orden-input');
+                  if (input) {
+                    input.value = index;
+                  }
+                });
+              }
+              
+              function guardarOrdenImagenes() {
+                // Crear un formulario para enviar el orden
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '{{ url_for("sitios.ordenar_imagenes", sitio_id=sitio.id) }}';
+                
+                // Agregar todos los inputs de orden
+                const inputs = document.querySelectorAll('.imagen-orden-input');
+                inputs.forEach(input => {
+                  const newInput = input.cloneNode(true);
+                  form.appendChild(newInput);
+                });
+                
+                document.body.appendChild(form);
+                form.submit();
+              }
+              
+              function cambiarPortadaInmediato(radio) {
+                if (radio.checked) {
+                  // Si ya era la portada actual, no hacer nada
+                  if (radio.dataset.esPortadaActual === 'true') {
+                    return;
+                  }
+                  
+                  // Confirmar antes de enviar
+                  if (confirm('¿Desea cambiar la imagen de portada? Esto guardará los cambios del sitio.')) {
+                    // Crear un input oculto con el nuevo valor solo al enviar
+                    const form = radio.closest('form');
+                    const inputOculto = document.createElement('input');
+                    inputOculto.type = 'hidden';
+                    inputOculto.name = 'cambiar_portada';
+                    inputOculto.value = radio.value;
+                    form.appendChild(inputOculto);
+                    
+                    // Enviar el formulario
+                    form.submit();
+                  } else {
+                    // Si cancela, volver a marcar la portada anterior
+                    const portadaAnterior = document.querySelector('input[name="cambiar_portada_visual"][data-es-portada-actual="true"]');
+                    if (portadaAnterior) {
+                      portadaAnterior.checked = true;
+                      radio.checked = false;
+                    }
+                  }
+                }
+              }
+              
+              function eliminarImagenExistente(imagenId, esPortada, sitioId) {
+                if (esPortada) {
+                  alert('Debes cambiar la portada antes de eliminarla');
+                  return;
+                }
+                
+                if (confirm('¿Está seguro de que desea eliminar esta imagen? Esta acción no se puede deshacer.')) {
+                  // Crear un formulario oculto para enviar la petición DELETE
+                  const form = document.createElement('form');
+                  form.method = 'POST';
+                  form.action = '/sitios/' + sitioId + '/imagenes/' + imagenId + '/eliminar';
+                  
+                  document.body.appendChild(form);
+                  form.submit();
+                }
+              }
+            </script>
+            {% endif %}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <div class="columns is-multiline">
+        <div class="column is-half">
+            <label class="label" for="ciudad">Ciudad</label>
+            <div class="control">
+              <input class="input" type="text" name="ciudad" id="ciudad" required
+                aria-describedby="ciudad-help"
+                placeholder="Ingrese la ciudad o seleccione en el mapa"
+                value="{{ sitio.ciudad.nombre if sitio and sitio.ciudad else datos.ciudad if datos else '' }}">
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <label class="label" for="provincia">Provincia</label>
+            <div class="control">
+              <input class="input" type="text" name="provincia" id="provincia" required
+                aria-describedby="provincia-help"
+                placeholder="Ingrese la provincia o seleccione en el mapa"
+                value="{{ sitio.provincia if sitio else datos.provincia if datos else '' }}">
+            </div>
+        </div>
+
+        <div class="column is-full">
+            <label class="label" for="map">Ubicación en el mapa</label>
+            <div id="map" role="application" aria-label="Mapa interactivo para seleccionar ubicación del sitio"
+                 tabindex="0" aria-describedby="map-help"></div>
+            <p class="help is-sr-only" id="map-help">Haga clic en el mapa para seleccionar la ubicación exacta del sitio histórico</p>
+            <input type="hidden" name="lat" id="lat" value="{{ sitio.lat if sitio else '' }}">
+            <input type="hidden" name="lng" id="lng" value="{{ sitio.lon if sitio else '' }}">
+          </div>
+        </div>
+      </fieldset>
+
+        <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+        <style>
+        #map {
+          height: 300px;
+          width: 100%;
+          border-radius: 6px;
+          border: 1px solid #ddd;
+          margin-top: 1em;
+        }
+        </style>
+        <script>
+        var map = L.map('map').setView([-31.4167, -64.1833], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '© OpenStreetMap'
+        }).addTo(map);
+        var marker;
+        map.on('click', function(e) {
+          var lat = e.latlng.lat.toFixed(6);
+          var lng = e.latlng.lng.toFixed(6);
+          document.getElementById('lat').value = lat;
+          document.getElementById('lng').value = lng;
+          if (marker) {
+            marker.setLatLng(e.latlng);
+          } else {
+            marker = L.marker(e.latlng).addTo(map);
+          }
+          // Obtener ciudad y provincia usando Nominatim
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)
+            .then(response => response.json())
+            .then(data => {
+              document.getElementById('ciudad').value = data.address.city || data.address.town || data.address.village || '';
+              document.getElementById('provincia').value = data.address.state || '';
+            });
+        });
+        // Si hay valores iniciales, mostrar el marcador
+        var initialLat = document.getElementById('lat').value;
+        var initialLng = document.getElementById('lng').value;
+        if (initialLat && initialLng) {
+          var initialPoint = L.latLng(initialLat, initialLng);
+          marker = L.marker(initialPoint).addTo(map);
+          map.setView(initialPoint, 13);
+          // Obtener ciudad y provincia para el punto inicial
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${initialLat}&lon=${initialLng}`)
+            .then(response => response.json())
+            .then(data => {
+              document.getElementById('ciudad').value = data.address.city || data.address.town || data.address.village || '';
+              document.getElementById('provincia').value = data.address.state || '';
+            });
+        }
+        </script>
+
+      <fieldset>
+        <div class="columns is-multiline">
+        <div class="column is-half">
+            <label class="label" for="estado_conservacion">Estado de conservación</label>
+            <div class="control">
+              <div class="select is-fullwidth">
+                <select name="estado_conservacion" id="estado_conservacion" required
+                        aria-describedby="conservacion-help">
+                  <option value="">Seleccione el estado</option>
+                  <option value="Bueno" {% if (sitio and sitio.estado_conservacion=='Bueno') or (datos and datos.estado_conservacion=='Bueno') %}selected{% endif %}>Bueno</option>
+                  <option value="Regular" {% if (sitio and sitio.estado_conservacion=='Regular') or (datos and datos.estado_conservacion=='Regular') %}selected{% endif %}>Regular</option>
+                  <option value="Malo" {% if (sitio and sitio.estado_conservacion=='Malo') or (datos and datos.estado_conservacion=='Malo') %}selected{% endif %}>Malo</option>
+                </select>
+              </div>
+            </div>
+        </div>
+
+        <div class="column is-half">
+            <label class="label" for="anio_inauguracion">Año de inauguración</label>
+            <div class="control">
+              <input class="input" type="number" name="anio_inauguracion" id="anio_inauguracion" required
+                aria-describedby="anio-help"
+                placeholder="Ej: 1856"
+                min="1000" max="2025"
+                value="{{ sitio.anio_inauguracion if sitio else datos.anio_inauguracion if datos else '' }}">
+            </div>
+        </div>
+
+        <div class="column is-full">
+            <div class="control">
+              <label class="checkbox" for="visible">
+                <input type="checkbox" name="visible" id="visible" 
+                        aria-describedby="visible-help"
+                        {% if (sitio and sitio.visible) or (datos and datos.visible) %}checked{% endif %}>
+                Visible públicamente
+              </label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <footer class="field is-grouped mt-5" role="group" aria-label="Acciones del formulario">
+        <div class="control">
+          <button type="submit" class="button is-primary" aria-describedby="submit-help">
+            <span class="icon">
+              <i class="fas fa-save" aria-hidden="true"></i>
+            </span>
+            <span>Guardar</span>
+          </button>
+        </div>
+        <div class="control">
+          <a href="{{ url_for('sitios.listar_sitios') }}" class="button is-light" role="button" aria-describedby="cancel-help">
+            <span class="icon">
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </span>
+            <span>Cancelar</span>
+          </a>
+        </div>
+      </footer>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/image-upload.js') }}"></script>
+{% endblock %}

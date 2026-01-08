@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block title %}Crear tag{% endblock %}
+{% block page_title %}Crear Tag{% endblock %}
+{% block content %}
+<main class="container" style="max-width: 900px;">
+    <section class="box p-4"> 
+        <form method="post" action="{{ url_for('tags.crear_tag') }}">
+            <section class="columns is-variable is-2 mb-2"> 
+                <article class="column">
+                    <article class="field mb-2">
+                        <label class="label is-small">Nombre</label>
+                        <div class="control">
+                            <input class="input is-small" type="text" name="nombre" required value="">
+                        </div>
+                        <p class="help is-small">Recordar que el slug es autogenerado a partir del nombre</p>
+                    </article>
+                </article>
+            </section>
+        
+            <section class="field is-grouped mt-4">
+                <article class="control">
+                    <button class="button is-primary is-small" type="submit">Crear</button>
+                </article>
+                <article class="control">
+                    <a class="button is-light is-small" href="{{ url_for('tags.tags') }}">Cancelar</a>
+                </article>
+            </section>
+        </form>
+    </section>
+</main>
+{% endblock %}

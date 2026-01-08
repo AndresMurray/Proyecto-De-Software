@@ -1,0 +1,154 @@
+{% extends "layout.html" %}
+
+{% block title %}Listado de historiales del sitio {% endblock %}
+
+{% block header %}
+
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 class="title">Historiales del sitio {{ nombre_sitio }}</h1>
+  
+  <section aria-labelledby="filtros">
+    <div class="box">
+      <h2 id="filtros" class="subtitle">Filtros de búsqueda</h2>
+      <form method="GET" action="{{ url_for('historiales.listar_historiales_sitio', id_sitio=id_sitio) }}">
+        <fieldset>
+          <legend class="is-sr-only">Opciones de filtrado</legend>
+
+          <div class="columns">
+            <div class="column">
+                <label class="label" for="tipo_de_accion">Tipo de acción:</label>
+                <div class="control">
+                    <div class="select is-fullwidth">
+                    <select id="tipo_de_accion" name="tipo_de_accion">
+                        <option value="" disabled>--Seleccione una acción--</option>
+                        <option value="" {% if request.args.get('tipo_de_accion') == '' %}selected{% endif %}>Cualquiera</option>
+                        <option value="CREACION" {% if request.args.get('tipo_de_accion') == 'CREACION' %}selected{% endif %}>CREACIÓN</option>
+                        <option value="EDICION" {% if request.args.get('tipo_de_accion') == 'EDICION' %}selected{% endif %}>EDICIÓN</option>
+                        <option value="ELIMINACION" {% if request.args.get('tipo_de_accion') == 'ELIMINACION' %}selected{% endif %}>ELIMINACIÓN</option>
+                        <option value="CAMBIO_DE_TAGS" {% if request.args.get('tipo_de_accion') == 'CAMBIO_DE_TAGS' %}selected{% endif %}>CAMBIO DE TAGS</option>
+                        <option value="CAMBIO_DE_ESTADO" {% if request.args.get('tipo_de_accion') == 'CAMBIO_DE_ESTADO' %}selected{% endif %}>CAMBIO DE ESTADO</option>
+                        <option value="CAMBIO_DE_IMAGENES" {% if request.args.get('tipo_de_accion') == 'CAMBIO_DE_IMAGENES' %}selected{% endif %}>CAMBIO DE IMÁGENES</option>
+                    </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="column">
+                <label class="label" for="usuario">Usuario:</label>
+                <div class="control">
+                  <input class="input" type="email" id="usuario" name="usuario" value="{{ request.args.get('usuario', '') }}">
+                </div>
+            </div>
+
+            <div class="column">
+                <label class="label" for="fecha_desde">Fecha desde:</label>
+                <div class="control">
+                  <input class="input" type="date" id="fecha_desde" name="fecha_desde" value="{{ request.args.get('fecha_desde', '') }}">
+                </div>
+            </div>
+
+            <div class="column">
+                <label class="label" for="fecha_hasta">Fecha hasta:</label>
+                <div class="control">
+                  <input class="input" type="date" id="fecha_hasta" name="fecha_hasta" value="{{ request.args.get('fecha_hasta', '') }}">
+                </div>
+            </div>
+          </div>
+
+          <div class="field is-grouped">
+            <div class="control">
+              <button class="button is-primary" type="submit">Filtrar</button>
+            </div>
+            <div class="control">
+              <a class="button is-light" href="{{ url_for('historiales.listar_historiales_sitio', id_sitio=id_sitio) }}">Limpiar filtros</a>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+
+  <!-- Resultados -->
+  {% if historiales | length > 0 %}
+  <section aria-labelledby="listado-historial">
+    <div class="box">
+      <h2 id="listado-historial" class="subtitle">Listado de historiales</h2>
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped">
+          <thead>
+            <tr>
+              <th scope="col">Tipo de acción</th>
+              <th scope="col">Usuario</th>
+              <th scope="col">Fecha y hora</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for historial in historiales %}
+            <tr>
+              <td>{{ historial.tipo_de_accion }}</td>
+              <td>{{ historial.usuario.email }}</td>
+              <td>
+                <time datetime="{{ historial.made_at.isoformat() }}">
+                  {{ historial.made_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                </time>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paginación -->
+  <nav class="pagination is-centered mt-4" role="navigation" aria-label="Paginación">
+    {% set filtros = {} %}
+    {% for key in request.args.keys() %}
+      {% if key != 'page' %}
+        {% set values = request.args.getlist(key) %}
+        {% if values|length > 1 %}
+          {% set _ = filtros.update({key: values}) %}
+        {% else %}
+          {% set _ = filtros.update({key: values[0]}) %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+
+    <!-- Botón Anterior -->
+    {% if page > 1 %}
+      <a class="pagination-previous" href="{{ url_for('historiales.listar_historiales_sitio', id_sitio=id_sitio, page=page-1, **filtros) }}">Anterior</a>
+    {% else %}
+      <a class="pagination-previous" disabled>Anterior</a>
+    {% endif %}
+
+    <!-- Botón Siguiente -->
+    {% if page < total_pages %}
+      <a class="pagination-next" href="{{ url_for('historiales.listar_historiales_sitio', id_sitio=id_sitio, page=page+1, **filtros) }}">Siguiente</a>
+    {% else %}
+      <a class="pagination-next" disabled>Siguiente</a>
+    {% endif %}
+
+    <!-- Lista de páginas -->
+    <ul class="pagination-list">
+      {% for p in range(1, total_pages + 1) %}
+        <li>
+          <a class="pagination-link {% if p == page %}is-current{% endif %}"
+             href="{{ url_for('historiales.listar_historiales_sitio', id_sitio=id_sitio, page=p, **filtros) }}">
+            {{ p }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% else %}
+  <aside>
+    <div class="notification is-info is-light">
+      <p>No se encontraron historiales para este sitio.</p>
+    </div>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block title %}Editar usuario{% endblock %}
+{% block page_title %}Editar usuario{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <main class="box p-4">
+        <form method="post">
+            <!-- Fila 1: Email y Password -->
+            <section class="columns is-variable is-2 is-mobile mb-2">
+                <section class="column">
+                    <article class="field mb-2">
+                        <label class="label is-small">Email</label>
+                        <div class="control">
+                            <input class="input is-small" type="email" name="email" required value="{{ usuario.email }}">
+                        </div>
+                    </article>
+                </section>
+                <section class="column">
+                    <article class="field mb-2">
+                        <label class="label is-small">Password</label>
+                        <div class="control">
+                            <input class="input is-small" type="password" name="password" placeholder="Dejar en blanco para mantener">
+                            <p class="help is-small">Solo completar para cambiar la contraseña</p>
+                        </div>
+                    </article>
+                </section>
+            </section>
+            
+            <!-- Fila 2: Nombre y Apellido -->
+            <section class="columns is-variable is-2 is-mobile mb-2">
+                <section class="column">
+                    <article class="field mb-2">
+                        <label class="label is-small">Nombre</label>
+                        <div class="control">
+                            <input class="input is-small" name="nombre" required pattern="[A-Za-zÁÉÍÓÚáéíóúñÑ\s'\-]+" value="{{ usuario.nombre }}">
+                        </div>
+                    </article>
+                </section>
+                <section class="column">
+                    <article class="field mb-2">
+                        <label class="label is-small">Apellido</label>
+                        <div class="control">
+                            <input class="input is-small" name="apellido" required pattern="[A-Za-zÁÉÍÓÚáéíóúñÑ\s'\-]+" value="{{ usuario.apellido }}">
+                        </div>
+                    </article>
+                </section>
+            </section>
+            
+            <!-- Fila 3: Activo y Rol -->
+            <section class="columns is-variable is-2 is-mobile">
+                <section class="column">
+                    <section class="field mb-2">
+                        <label class="label is-small">Activo</label>
+                        <article class="control">
+                            <article class="select is-small is-fullwidth">
+                                <select name="activo" required>
+                                    <option value="SI" {% if usuario.activo %}selected{% endif %}>SI</option>
+                                    <option value="NO" {% if not usuario.activo %}selected{% endif %}>NO</option>
+                                </select>
+                            </article>
+                        </article>
+                    </section>
+                </section>
+                <section class="column">
+                    <section class="field mb-2">
+                        <label class="label is-small">Rol</label>
+                        <section class="control">
+                            <article class="select is-small is-fullwidth">
+                                <select name="rol" required>
+                                    <option value="Usuario público" {% if usuario.rol == 'Usuario público' %}selected{% endif %}>Usuario público</option>
+                                    <option value="Editor" {% if usuario.rol == 'Editor' %}selected{% endif %}>Editor</option>
+                                    <option value="Administrador" {% if usuario.rol == 'Administrador' %}selected{% endif %}>Administrador</option>
+                                </select>
+                            </article>
+                        </section>
+                    </section>
+                </section>
+            </section>
+
+            <!-- Botones -->
+            <section class="field is-grouped mt-4">
+                <article class="control">
+                    <button class="button is-primary is-small" type="submit">Guardar cambios</button>
+                </article>
+                <article class="control">
+                    <a class="button is-light is-small" href="{{ url_for('usuarios.ver_usuarios') }}">Cancelar</a>
+                </article>
+            </section>
+        </form>
+    </main>
+</div>
+{% endblock %}

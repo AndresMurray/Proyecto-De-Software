@@ -1,0 +1,252 @@
+{% extends "layout.html" %}
+{% block title %}Crear usuario{% endblock %}
+{% block page_title %}Crear usuario{% endblock %}
+{% block content %}
+<main class="container">
+  <header class="columns is-vcentered mb-4">
+    <div class="column is-12-mobile is-8-tablet is-8-desktop">
+      <h1 class="title is-size-4-mobile is-size-3-tablet is-size-2-desktop">Usuarios del sistema</h1>
+    </div>
+    <div class="column is-12-mobile is-4-tablet is-4-desktop has-text-right">
+      <a href="{{ url_for('usuarios.crear_usuario') }}" class="button is-primary is-fullwidth-mobile">Crear usuario</a>
+    </div>
+  </header>
+  <!-- Contador de resultados (siempre visible) -->
+  <div class="mb-3 has-text-weight-semibold">Resultados: {{ total if total is defined else (users|length) }}</div>
+    {% if confirm_user %}
+    <div class="notification is-warning">
+        ¿Confirmás eliminar al usuario <strong>{{ confirm_user.email }}</strong>?
+        <form method="post" action="{{ url_for('usuarios.eliminar_usuario', user_id=confirm_user.id) }}" style="display:inline">
+            <input type="hidden" name="confirm" value="1">
+            <button class="button is-danger is-small" type="submit">Confirmar</button>
+        </form>
+        <a class="button is-light is-small" href="{{ url_for('usuarios.ver_usuarios') }}">Cancelar</a>
+    </div>
+    {% endif %}
+    
+    {% if confirm_block_user %}
+    <div class="notification is-warning">
+        ¿Confirmás bloquear al usuario <strong>{{ confirm_block_user.email }}</strong>?
+        <form method="post" action="{{ url_for('usuarios.bloquear_usuario', user_id=confirm_block_user.id) }}" style="display:inline">
+            <input type="hidden" name="confirm" value="1">
+            <button class="button is-warning is-small" type="submit">Confirmar</button>
+        </form>
+        <a class="button is-light is-small" href="{{ url_for('usuarios.ver_usuarios') }}">Cancelar</a>
+    </div>
+    {% endif %}
+    
+    {% if confirm_unblock_user %}
+    <div class="notification is-warning">
+        ¿Confirmás desbloquear al usuario <strong>{{ confirm_unblock_user.email }}</strong>?
+        <form method="post" action="{{ url_for('usuarios.desbloquear_usuario', user_id=confirm_unblock_user.id) }}" style="display:inline">
+            <input type="hidden" name="confirm" value="1">
+            <button class="button is-success is-small" type="submit">Confirmar</button>
+        </form>
+        <a class="button is-light is-small" href="{{ url_for('usuarios.ver_usuarios') }}">Cancelar</a>
+    </div>
+    {% endif %}
+  <form method="get" class="box mb-5">
+    <fieldset class="field is-grouped is-grouped-multiline">
+      <div class="columns is-multiline">
+    
+    <!-- Email -->
+        <div class="column is-12-mobile is-6-tablet is-3-desktop">
+          <div class="control is-expanded">
+      <input 
+        class="input" 
+        type="text" 
+        name="email" 
+        placeholder="Buscar por email" 
+        value="{{ request.args.get('email', '') }}"
+      >
+    </div>
+
+    <!-- Activo -->
+        </div>
+        <div class="column is-12-mobile is-6-tablet is-2-desktop">
+          <div class="control">
+      <div class="select">
+        <select name="activo">
+          <option value="">Activo?</option>
+          <option value="SI" {% if request.args.get('activo') == 'SI' %}selected{% endif %}>Sí</option>
+          <option value="NO" {% if request.args.get('activo') == 'NO' %}selected{% endif %}>No</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Rol -->
+        </div>
+        <div class="column is-12-mobile is-6-tablet is-2-desktop">
+          <div class="control">
+      <div class="select">
+        <select name="rol">
+          <option value="">Rol</option>
+          <option value="admin" {% if request.args.get('rol') == 'admin' %}selected{% endif %}>Administrador</option>
+          <option value="editor" {% if request.args.get('rol') == 'editor' %}selected{% endif %}>Editor</option>
+          <option value="usuario publico" {% if request.args.get('rol') == 'usuario publico' %}selected{% endif %}>Usuario público</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Botón -->
+        </div>
+        <div class="column is-12-mobile is-6-tablet is-2-desktop">
+          <div class="control">
+      <button class="button is-primary">
+        <span class="icon"><i class="fas fa-search"></i></span>
+        <span>Buscar</span>
+      </button>
+    </div>
+    <!-- Ordenar por -->
+        </div>
+        <div class="column is-12-mobile is-6-tablet is-2-desktop">
+          <div class="control">
+      <div class="select">
+        <select name="sort">
+          <option value="email" {% if request.args.get('sort') == 'email' %}selected{% endif %}>Email</option>
+          <option value="fecha_creacion" {% if request.args.get('sort') == 'fecha_creacion' %}selected{% endif %}>Fecha de creación</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Dirección -->
+        </div>
+        <div class="column is-12-mobile is-6-tablet is-2-desktop">
+          <div class="control">
+      <div class="select">
+        <select name="order">
+          <option value="asc" {% if request.args.get('order') == 'asc' %}selected{% endif %}>Ascendente</option>
+          <option value="desc" {% if request.args.get('order') == 'desc' %}selected{% endif %}>Descendente</option>
+        </select>
+      </div>
+    </div>
+
+
+        </div>
+      </div>
+    </fieldset>
+</form>
+
+  <section class="table-container">
+  <style>
+    /* Responsive email cell width and ellipsis */
+    td.email-cell {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (max-width: 768px) {
+      td.email-cell {
+        max-width: 90px;
+      }
+    }
+    @media (max-width: 480px) {
+      td.email-cell {
+        max-width: 60px;
+      }
+    }
+  </style>
+  <table class="table is-fullwidth is-striped is-hoverable">
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Rol</th>
+        <th>Acciones</th>
+        <th class="is-hidden-mobile">Nombre</th>
+        <th class="is-hidden-mobile">Apellido</th>
+        <th class="is-hidden-mobile">Activo</th>
+        <th class="is-hidden-mobile">Creado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for usuario in users %}
+      <tr>
+        <td class="email-cell is-size-7-mobile is-size-6-tablet is-size-18-desktop">{{ usuario.email }}</td>
+        <td>
+          {% if usuario.rol.lower() in ['admin', 'editor'] %}
+            <form method="post" action="{{ url_for('usuarios.cambiar_rol') }}">
+              <input type="hidden" name="user_id" value="{{ usuario.id }}">
+              <span class="select is-small">
+                <select name="rol">
+                  <option value="admin" {% if usuario.rol == 'admin' %}selected{% endif %}>Admin</option>
+                  <option value="editor" {% if usuario.rol == 'editor' %}selected{% endif %}>Editor</option>
+                  <option value="usuario publico" {% if usuario.rol == 'usuario publico' %}selected{% endif %}>Usuario público</option>
+                  <option value="no asignado" {% if usuario.rol == 'no asignado' %}selected{% endif %}>No asignado</option>
+                </select>
+              </span>
+              <button class="button is-small is-info" type="submit">Confirmar</button>
+            </form>
+          {% else %}
+            {{ usuario.rol }}
+          {% endif %}
+        </td>
+        <td>
+          <section class="is-flex is-flex-direction-column-mobile" style="gap:4px;">
+            {% if (usuario.rol or '').lower() != 'admin' %}
+              <form method="post" action="{{ url_for('usuarios.eliminar_usuario', user_id=usuario.id) }}">
+                <button type="submit" class="button is-danger is-light is-small">Eliminar</button>
+              </form>
+              <a href="{{ url_for('usuarios.editar_usuario', user_id=usuario.id) }}" class="button is-info is-light is-small">Editar</a>
+              {% if usuario.bloqueado == true %}
+                <form method="get" action="{{ url_for('usuarios.desbloquear_usuario', user_id=usuario.id) }}">
+                  <button type="submit" class="button is-danger is-light is-small">Desbloquear</button>
+                </form>
+              {% else %}
+                <form method="get" action="{{ url_for('usuarios.bloquear_usuario', user_id=usuario.id) }}">
+                  <button type="submit" class="button is-warning is-light is-small">Bloquear</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <span class="tag is-info is-light">Protegido</span>
+            {% endif %}
+              </section>
+        </td>
+        <td class="is-hidden-mobile">{{ usuario.nombre }}</td>
+        <td class="is-hidden-mobile">{{ usuario.apellido }}</td>
+        <td class="is-hidden-mobile">{{ 'Sí' if usuario.activo else 'No' }}</td>
+        <td class="is-hidden-mobile">{{ usuario.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </section>
+    <nav class="pagination is-centered mt-4" role="navigation" aria-label="pagination">
+    {% if page > 1 %}
+    <a class="pagination-previous" href="{{ url_for('usuarios.ver_usuarios', page=page-1, per_page=per_page, email=request.args.get('email',''), activo=request.args.get('activo',''), rol=request.args.get('rol',''), sort=request.args.get('sort',''), order=request.args.get('order','')) }}">Anterior</a>
+    {% else %}
+    <a class="pagination-previous" disabled>Anterior</a>
+    {% endif %}
+
+    {% if page < total_pages %}
+    <a class="pagination-next" href="{{ url_for('usuarios.ver_usuarios', page=page+1, per_page=per_page, email=request.args.get('email',''), activo=request.args.get('activo',''), rol=request.args.get('rol',''), sort=request.args.get('sort',''), order=request.args.get('order','')) }}">Siguiente</a>
+    {% else %}
+    <a class="pagination-next" disabled>Siguiente</a>
+    {% endif %}
+
+    <ul class="pagination-list">
+      {% for p in range(1, total_pages+1) %}
+      <li>
+        <a class="pagination-link {% if p == page %}is-current{% endif %}"
+          href="{{ url_for('usuarios.ver_usuarios', page=p, per_page=per_page, email=request.args.get('email',''), activo=request.args.get('activo',''), rol=request.args.get('rol',''), sort=request.args.get('sort',''), order=request.args.get('order','')) }}">
+          {{ p }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+
+{% endblock %}
+{% block scripts %}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const selects = document.querySelectorAll('select');
+      selects.forEach(select => {
+        select.addEventListener('change', () => {
+          select.form.submit();
+        });
+      });
+    });
+  </script>
+{% endblock %}
