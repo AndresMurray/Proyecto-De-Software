@@ -12,8 +12,8 @@ class Config:
         "pool_pre_ping": True,
     }
     CORS_ORIGINS = [ "*" ]
-    GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID') or '908723168963-d9aq77esk6jivg4e1o5rtfl8duptvmue.apps.googleusercontent.com'
-    GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET') or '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'
+    GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID') 
+    GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET') 
     FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://127.0.0.1:5173')
 
 
